@@ -1,0 +1,1471 @@
+﻿<!doctype html>
+<html lang="pt-BR" xmlns:mso="urn:schemas-microsoft-com:office:office" xmlns:msdt="uuid:C2F41010-65B3-11d1-A29F-00AA00C14882">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard da Decomposição da Ruptura &amp; Simulador</title>
+<style>
+:root{
+  color-scheme:light;
+  --page:#f4f4f1; --surface:#fcfcfb; --surface-2:#f0efec;
+  --ink:#0b0b0b; --ink-2:#52514e; --muted:#898781;
+  --grid:#e1e0d9; --axis:#c3c2b7; --border:rgba(11,11,11,.10);
+  --accent:#2a78d6; --good:#006300; --bad:#d03b3b;
+  --m1:#2a78d6; --m2:#eb6834; --m3:#1baf7a; --m4:#eda100; --m5:#e87ba4; --m6:#008300; --m7:#e34948;
+  --atual:#898781; --sim:#4a3aa7; --meta:#d03b3b;
+  --p1:#d03b3b; --p2:#ec835a; --p3:#fab219; --p4:#0ca30c;
+  --w1:#b9d4f3; --w2:#8fb9ec; --w3:#64a0e3; --w4:#3a84d9; --w5:#2a68b8; --w6:#184a8a;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){ --w1:#1d4373; --w2:#275d9e; --w3:#3480d6; --w4:#5e9eea; --w5:#8dbcf1; --w6:#bfd8f7; }
+}
+:root[data-theme="dark"]{ --w1:#1d4373; --w2:#275d9e; --w3:#3480d6; --w4:#5e9eea; --w5:#8dbcf1; --w6:#bfd8f7; }
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --page:#0d0d0d; --surface:#1a1a19; --surface-2:#242422;
+    --ink:#ffffff; --ink-2:#c3c2b7; --muted:#898781;
+    --grid:#2c2c2a; --axis:#383835; --border:rgba(255,255,255,.10);
+    --accent:#3987e5; --good:#0ca30c; --bad:#e66767;
+    --m1:#3987e5; --m2:#d95926; --m3:#199e70; --m4:#c98500; --m5:#d55181; --m6:#008300; --m7:#e66767;
+    --atual:#898781; --sim:#9085e9; --meta:#e66767;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --page:#0d0d0d; --surface:#1a1a19; --surface-2:#242422;
+  --ink:#ffffff; --ink-2:#c3c2b7; --muted:#898781;
+  --grid:#2c2c2a; --axis:#383835; --border:rgba(255,255,255,.10);
+  --accent:#3987e5; --good:#0ca30c; --bad:#e66767;
+  --m1:#3987e5; --m2:#d95926; --m3:#199e70; --m4:#c98500; --m5:#d55181; --m6:#008300; --m7:#e66767;
+  --atual:#898781; --sim:#9085e9; --meta:#e66767;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:1320px;margin:0 auto;padding:20px 16px 48px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 24px;margin-bottom:14px}
+h1{font-size:22px;margin:0;letter-spacing:-.01em}
+.sub{color:var(--ink-2);font-size:12.5px}
+h2{font-size:15px;margin:0 0 2px}
+.hint{color:var(--muted);font-size:12px;margin:0 0 12px}
+.navlk{display:flex;gap:8px;justify-content:flex-end;margin-bottom:6px}
+.navlk a{color:var(--ink);text-decoration:none;font-size:12.5px;font-weight:600;border:1px solid var(--axis);border-radius:999px;padding:3px 12px;background:var(--surface)}
+.navlk a:hover{background:var(--surface-2)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px}
+/* abas */
+.tabs{display:flex;gap:4px;margin-bottom:12px;border-bottom:1px solid var(--grid)}
+.tab{border:none;background:none;color:var(--ink-2);font:inherit;font-weight:600;font-size:14px;padding:10px 16px;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px}
+.tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink)}
+.tab:hover{color:var(--ink)}
+.tab .tag{display:inline-block;font-size:11px;font-weight:600;background:var(--sim);color:#fff;border-radius:999px;padding:0 7px;margin-left:6px;vertical-align:1px}
+[hidden]{display:none!important}
+/* filtros */
+.filters{display:flex;flex-direction:column;gap:10px;position:sticky;top:0;z-index:5;margin-bottom:14px;box-shadow:0 2px 8px rgba(0,0,0,.04);padding:12px 16px}
+.fper{display:flex;gap:12px 24px;flex-wrap:wrap;align-items:flex-start}
+.fper #fMes{flex-direction:row!important}
+.frow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.flabel{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-right:2px}
+.dd{position:relative}
+.dd-btn{display:flex;align-items:center;gap:6px;border:1px solid var(--axis);background:var(--surface);color:var(--ink);border-radius:8px;padding:5px 10px;font:inherit;font-size:12.5px;cursor:pointer;max-width:240px}
+.dd-btn:hover{background:var(--surface-2)}
+.dd-btn b{font-weight:600;white-space:nowrap}
+.dd-btn span{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dd-btn.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--surface))}
+.dd-btn.on span{color:var(--accent);font-weight:600}
+.dd-btn svg{flex:none;opacity:.6}
+.dd-pop{position:absolute;top:calc(100% + 4px);left:0;z-index:50;width:320px;max-width:calc(100vw - 32px);background:var(--surface);border:1px solid var(--axis);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:8px;display:flex;flex-direction:column;gap:6px}
+.dd-pop input[type=search]{height:32px;background:var(--surface-2)}
+.dd-list{max-height:300px;overflow:auto;display:flex;flex-direction:column}
+.dd-opt{display:flex;gap:8px;align-items:flex-start;padding:5px 6px;border-radius:6px;cursor:pointer;font-size:12.5px;line-height:1.3}
+.dd-opt:hover{background:var(--surface-2)}
+.dd-opt input{margin:1px 0 0;flex:none}
+.dd-opt.na{opacity:.45}
+.dd-opt small{color:var(--muted)}
+.dd-foot{display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--grid);padding-top:6px}
+.lnk{border:0;background:none;color:var(--accent);font:inherit;font-weight:600;font-size:12.5px;cursor:pointer;padding:4px 6px;border-radius:6px}
+.lnk:hover{background:var(--surface-2)}
+.fchips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.fchip{display:inline-flex;align-items:center;gap:6px;background:var(--surface-2);border:1px solid var(--grid);border-radius:999px;padding:2px 4px 2px 10px;font-size:12px;max-width:100%}
+.fchip b{font-weight:600;color:var(--ink-2)}
+.fchip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:280px}
+.fchip button{border:0;background:transparent;cursor:pointer;width:20px;height:20px;border-radius:50%;line-height:1;color:var(--muted);font:inherit}
+.fchip button:hover{background:var(--grid);color:var(--ink)}
+.f label{display:block;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:4px}
+select,input[type=search],input[type=text]{width:100%;height:34px;border:1px solid var(--axis);border-radius:8px;background:var(--surface);color:var(--ink);padding:0 8px;font:inherit}
+.fixed{height:34px;display:flex;align-items:center;padding:0 12px;border-radius:8px;background:var(--surface-2);font-weight:600;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--axis);background:var(--surface);color:var(--ink-2);border-radius:999px;padding:5px 10px;font:inherit;font-size:12.5px;cursor:pointer;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.chip:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.cb{position:relative}
+.cb input{padding-right:26px;cursor:text;text-overflow:ellipsis}
+.cb::after{content:"▾";position:absolute;right:9px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none;font-size:12px}
+.cb .lst{position:absolute;top:100%;left:0;min-width:100%;width:max-content;max-width:360px;z-index:30;margin-top:4px;background:var(--surface);border:1px solid var(--axis);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.14);max-height:300px;overflow:auto;padding:4px 0}
+.cb .opt{padding:6px 12px;font-size:13px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cb .opt.act{background:var(--surface-2)}
+.cb .opt.sel{font-weight:700}
+.cb .more{padding:6px 12px;font-size:12px;color:var(--muted)}
+.motf{grid-column:1/-1;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.motf>span{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.swatch{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+/* KPIs */
+.ctx{font-size:13px;color:var(--ink-2);margin:0 0 10px}
+.ctx b{color:var(--ink)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+.kpi .lab{font-size:12px;color:var(--ink-2);font-weight:600}
+.kpi .val{font-size:34px;font-weight:700;letter-spacing:-.02em;line-height:1.15;margin-top:4px}
+.kpi .det{font-size:12px;color:var(--muted);margin-top:2px}
+.kpi.sim .val{color:var(--sim)}
+.kpi.red .val{color:var(--good)}
+.grid2{display:grid;grid-template-columns:1fr 1.25fr;gap:14px;margin-bottom:14px}
+/* composição */
+.stack{display:flex;gap:2px;height:22px;border-radius:6px;overflow:hidden;margin:6px 0 4px;background:var(--surface-2)}
+.stack div{height:100%;cursor:pointer}
+.stack-ax{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:14px}
+.mrow{display:grid;grid-template-columns:150px 1fr 120px;gap:10px;align-items:center;padding:7px 6px;border-radius:8px;cursor:pointer}
+.mrow:hover{background:var(--surface-2)}
+.mrow .nm{font-size:13px}
+.track{position:relative;height:14px}
+.track .a{position:absolute;left:0;top:0;bottom:0;border-radius:0 4px 4px 0;opacity:.28}
+.track .s{position:absolute;left:0;top:0;bottom:0;border-radius:0 4px 4px 0}
+.mrow .v{text-align:right;font-variant-numeric:tabular-nums;font-size:13px}
+.mrow .v small{display:block;color:var(--muted);font-size:11px}
+/* simulador */
+.simhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.btns{display:flex;gap:6px;flex-wrap:wrap}
+.btn{border:1px solid var(--axis);background:var(--surface);color:var(--ink);border-radius:8px;padding:6px 10px;font:inherit;font-size:12.5px;cursor:pointer}
+.btn:hover{background:var(--surface-2)}
+.btn.pri{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.btn.hot{background:var(--p1);color:#fff;border-color:var(--p1);font-weight:600}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:600;text-align:right;padding:6px 8px;border-bottom:1px solid var(--grid);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+td{padding:7px 8px;border-bottom:1px solid var(--grid);text-align:right}
+tr.flash td{animation:flash 1.4s ease}
+@keyframes flash{0%{background:color-mix(in srgb,var(--accent) 22%,transparent)}100%{background:transparent}}
+.siminp{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.siminp input[type=text]{width:74px;height:30px;text-align:right;font-variant-numeric:tabular-nums;border-color:var(--sim)}
+.siminp input[type=range]{width:110px;accent-color:var(--sim)}
+.siminp input.ov{background:color-mix(in srgb,var(--sim) 10%,var(--surface))}
+.mini{border:none;background:none;color:var(--accent);cursor:pointer;font:inherit;font-size:12px;padding:2px 4px}
+.mini:disabled{color:var(--muted);opacity:.45;cursor:default}
+.imp{color:var(--good);font-weight:600}
+tfoot td{font-weight:700;border-bottom:none;border-top:2px solid var(--axis);white-space:nowrap}
+.answer{margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--surface-2);font-size:14px}
+.answer b{color:var(--sim)}
+.totbox{margin-top:12px;border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+.totbox h3{font-size:13px;margin:0}
+.totbox .hint{margin:2px 0 10px}
+.totrow{display:grid;grid-template-columns:1.3fr repeat(3,1fr);gap:10px;align-items:baseline;padding:8px 0;border-top:1px solid var(--grid)}
+.totrow .nm{font-size:12.5px;font-weight:600}
+.totrow .nm small{display:block;font-weight:400;color:var(--muted);font-size:11px}
+.totrow .c small{display:block;font-size:11px;color:var(--muted)}
+.totrow .c b{font-size:20px;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.totrow .c.s b{color:var(--sim)} .totrow .c.g b{color:var(--good)}
+/* comparativo */
+.grid3{display:grid;grid-template-columns:1fr 2fr;gap:14px;margin-bottom:14px}
+svg text{fill:var(--ink-2);font-size:11px;font-family:inherit}
+svg .lbl{fill:var(--ink);font-size:12.5px;font-weight:700}
+svg .grid{stroke:var(--grid)}
+svg .base{stroke:var(--axis)}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--ink-2);margin-bottom:6px;flex-wrap:wrap}
+/* ranking */
+.rkctl{display:flex;gap:14px;flex-wrap:wrap;align-items:end;margin-bottom:10px}
+.rkctl .f{min-width:150px}
+.rk th:nth-child(2){text-align:left}
+.rk td:nth-child(2){text-align:left;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rk tr.sel td{background:color-mix(in srgb,var(--sim) 12%,transparent)}
+.rk tbody tr{cursor:pointer}
+.rk tbody tr:hover td{background:var(--surface-2)}
+.bar-in{display:inline-block;height:8px;border-radius:0 3px 3px 0;background:var(--good);vertical-align:middle;margin-right:6px;opacity:.8}
+.tblwrap{overflow-x:auto}
+.tg{border:1px solid var(--axis);background:var(--surface);color:var(--ink-2);border-radius:5px;width:20px;height:20px;line-height:16px;padding:0;margin-right:6px;cursor:pointer;font-size:14px;vertical-align:1px}
+.am td:nth-child(11){white-space:nowrap}
+.tg:hover{background:var(--surface-2);color:var(--ink)}
+tr.lj td{background:var(--surface-2);font-size:12px;color:var(--ink-2);padding-top:4px;padding-bottom:4px}
+tr.lj small{color:var(--muted);font-size:10.5px}
+.rk tr.lj td:nth-child(2),.am tr.lj td:nth-child(3){padding-left:30px;font-weight:400;max-width:340px}
+tr.ct td{background:color-mix(in srgb,var(--surface-2) 55%,var(--surface));font-size:11.5px;color:var(--ink-2);padding-top:3px;padding-bottom:3px;border-bottom-style:dotted}
+tr.ct small{color:var(--muted);font-size:10.5px}
+.rk tr.ct td:nth-child(2),.am tr.ct td:nth-child(3){padding-left:58px;font-weight:400;max-width:420px}
+.rk tbody tr.lj,.rk tbody tr.ct{cursor:default}
+.rk tbody tr.ct:hover td{background:color-mix(in srgb,var(--surface-2) 55%,var(--surface))}
+.rk tbody tr.lj:hover td{background:var(--surface-2)}
+/* análise por motivo */
+.amtop{display:grid;grid-template-columns:minmax(220px,320px) 1fr;gap:16px;align-items:end;margin-bottom:14px}
+.amtop .cb input{height:40px;font-size:15px;font-weight:600}
+.impact{display:grid;grid-template-columns:repeat(3,1fr) 1.4fr;gap:12px;align-items:center}
+.impact .c small{display:block;font-size:12px;color:var(--ink-2);font-weight:600}
+.impact .c b{font-size:28px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.impact .c .det{font-size:12px;color:var(--muted)}
+.impact .c.s b{color:var(--sim)} .impact .c.g b{color:var(--good)}
+.prio{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;white-space:nowrap}
+.prio i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.plegend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--ink-2);margin:0 0 10px}
+.am td:nth-child(3),.am th:nth-child(3),.am td:nth-child(2),.am th:nth-child(2){text-align:left}
+.am td:nth-child(3){max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.am td:nth-child(3) a{color:inherit;text-decoration:none;border-bottom:1px dotted var(--muted);cursor:pointer}
+.am .rep{display:flex;align-items:center;gap:6px;justify-content:flex-end}
+.am .rep span{display:inline-block;height:8px;border-radius:0 3px 3px 0}
+.am .siminp input[type=text]{width:62px;height:28px}
+.am{font-size:12.5px}
+.am td{padding:5px 5px}
+.am th{padding:6px 5px;white-space:normal;vertical-align:bottom;line-height:1.2}
+.am .siminp{gap:4px}
+.am tr.sel td{background:color-mix(in srgb,var(--sim) 12%,transparent)}
+.hbar{display:grid;grid-template-columns:180px 1fr 110px;gap:10px;align-items:center;padding:3px 0;font-size:12.5px}
+.hbar .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hbar .tr{position:relative;height:16px}
+.hbar .tr div{position:absolute;left:0;top:0;bottom:0;border-radius:0 4px 4px 0}
+.hbar .v{text-align:right;font-variant-numeric:tabular-nums}
+.hbar .v small{color:var(--muted)}
+.hbar.clk{cursor:pointer;border-radius:4px}
+.hbar.clk:hover{background:var(--grid)}
+.hbar .nm a{color:inherit}
+.hbar.clk:hover .nm a{text-decoration:underline;color:var(--sim)}
+.hbar.sel .nm a{font-weight:700}
+/* evoluções */
+.evtop{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+.evtop .motf{grid-column:auto}
+.evchart{overflow-x:auto}
+.evchart svg{display:block;min-width:880px}
+.evchart .grp{cursor:pointer}
+.evchart .grp .hit{fill:transparent}
+.evchart .grp:hover .hit{fill:var(--surface-2)}
+.evchart .grp.sel .hit{fill:color-mix(in srgb,var(--sim) 12%,transparent)}
+.evchart .grp.fix{cursor:default}
+.evchart .grp.fix:hover .hit{fill:transparent}
+.evnota{margin:10px 0 0;padding-top:8px;border-top:1px solid var(--grid);font-size:12px;color:var(--ink-2)}
+.evnota span{color:var(--muted)}
+.evchart svg .lbl{paint-order:stroke;stroke:var(--surface);stroke-width:3px;stroke-linejoin:round}
+svg .up{fill:var(--bad);font-weight:600} svg .dn{fill:var(--good);font-weight:600}
+.notes{font-size:12px;color:var(--ink-2)}
+.notes li{margin:3px 0}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--surface);font-size:12px;padding:6px 9px;border-radius:6px;opacity:0;transition:opacity .1s;z-index:20;max-width:280px;white-space:pre-line}
+@media (max-width:1050px){
+  .filters{grid-template-columns:1fr 1fr;position:static}
+  .grid2,.grid3,.amtop{grid-template-columns:1fr}
+  .kpis,.impact{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:560px){
+  .filters{grid-template-columns:1fr}
+  .kpi .val{font-size:26px}
+  .mrow{grid-template-columns:110px 1fr 90px}
+  .hbar{grid-template-columns:110px 1fr 80px}
+  .siminp input[type=range]{display:none}
+  .redebox{flex-direction:column}
+  .totrow{grid-template-columns:1fr 1fr}.totrow .nm{grid-column:1/-1}
+}
+</style>
+
+<!--[if gte mso 9]><xml>
+<mso:CustomDocumentProperties>
+<mso:ContentTypeId msdt:dt="string">0x0101009D1CB255DA76424F860D91F20E6C411800EE3B4FE2C29A4DCDB55229ADEB3DBFE4</mso:ContentTypeId>
+<mso:_SPAssetFolderId msdt:dt="string">21.0000000000000</mso:_SPAssetFolderId>
+</mso:CustomDocumentProperties>
+</xml><![endif]-->
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <h1>Dashboard da Decomposição da Ruptura &amp; Simulador</h1>
+    <div class="sub" id="fonte"></div>
+  </div>
+  <div class="sub" style="text-align:right">
+    <nav class="navlk" aria-label="Navegação"><a href="PAINEL%20E%20SIMULADOR%20DO%20MIX%20IDEAL%20SEARA.html">← Capa</a><a href="DASHBOARD_RUPTURA_MIX_IDEAL.html" title="Abrir o Dashboard (mesma base)">Dashboard →</a></nav>
+    Responde: <i>“Se eu resolver determinado motivo em uma rede, para quanto cai a Ruptura Mix Ideal?”</i>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button class="tab" role="tab" data-tab="sim" aria-selected="true">Simulador</button>
+  <button class="tab" role="tab" data-tab="mot" aria-selected="false">Análise por Motivo</button>
+  <button class="tab" role="tab" data-tab="evo" aria-selected="false">Evoluções</button>
+</nav>
+
+<section class="card filters" aria-label="Filtros">
+  <div class="fper">
+    <div class="f"><label>Mês</label><div class="chips" id="fMes"></div></div>
+    <div class="f"><label>Semana</label><div class="chips" id="fSem"></div></div>
+  </div>
+  <div class="frow">
+    <div id="fMain" class="frow"></div>
+    <button class="btn" id="btnMore" aria-expanded="false">+ Mais filtros</button>
+    <button class="lnk" id="btnClear">Limpar filtros</button>
+  </div>
+  <div class="frow" id="fMore" hidden></div>
+  <div class="fchips" id="fChips" hidden></div>
+  <div class="motf" id="motfRow"><span>Motivo</span><div class="chips" id="fMot"></div></div>
+</section>
+
+<p class="ctx" id="ctx"></p>
+
+<!-- ================= ABA SIMULADOR ================= -->
+<div id="tabSim">
+<section class="kpis">
+  <div class="card kpi"><div class="lab">Ruptura Mix Ideal atual</div><div class="val" id="kAtual"></div><div class="det" id="kAtualD"></div></div>
+  <div class="card kpi sim"><div class="lab">Ruptura Mix Ideal simulada</div><div class="val" id="kSim"></div><div class="det" id="kSimD"></div></div>
+  <div class="card kpi red"><div class="lab">Redução (p.p.)</div><div class="val" id="kPP"></div><div class="det" id="kPPD"></div></div>
+  <div class="card kpi red"><div class="lab">Redução %</div><div class="val" id="kRel"></div><div class="det">relativa à ruptura atual</div></div>
+</section>
+
+<section class="grid2">
+  <div class="card">
+    <h2 id="compTit">Composição da ruptura por motivo</h2>
+    <p class="hint">Cada motivo = categorias em ruptura com aquele status ÷ categorias pesquisadas. Clique num motivo para levá-lo ao simulador.</p>
+    <div class="stack" id="stack"></div>
+    <div class="stack-ax"><span>0%</span><span id="stackMax"></span></div>
+    <div id="motRows"></div>
+  </div>
+  <div class="card" id="simCard">
+    <div class="simhead">
+      <div><h2>Simulador de cenário</h2><p class="hint" id="simHint"></p></div>
+      <div class="btns"><button class="btn" id="bZeroAll">Zerar todos</button><button class="btn" id="bHalf">Reduzir todos 50%</button><button class="btn pri" id="bReset">Limpar cenário</button></div>
+    </div>
+    <div class="tblwrap">
+    <table id="simTbl">
+      <thead><tr><th>Motivo</th><th>Atual</th><th>Particip.</th><th>Simulado</th><th>Impacto</th></tr></thead>
+      <tbody></tbody>
+      <tfoot></tfoot>
+    </table>
+    </div>
+    <div class="answer" id="answer"></div>
+    <div class="totbox" id="totBox"></div>
+  </div>
+</section>
+
+<section class="grid3">
+  <div class="card">
+    <h2>Atual × Simulado</h2>
+    <p class="hint">Linha tracejada: meta do modelo (10%).</p>
+    <div id="cmpChart"></div>
+  </div>
+  <div class="card">
+    <h2>Atual × Simulado por semana</h2>
+    <p class="hint">Mesmo cenário aplicado a cada semana selecionada (redução proporcional de cada motivo).</p>
+    <div class="legend"><span><i class="swatch" style="background:var(--atual)"></i>Atual</span><span><i class="swatch" style="background:var(--sim)"></i>Simulado</span></div>
+    <div id="wkChart"></div>
+  </div>
+</section>
+
+<section class="card" style="margin-bottom:14px">
+  <h2>Ranking de oportunidades por rede</h2>
+  <p class="hint" id="rkHint"></p>
+  <div class="rkctl">
+    <div class="f"><label for="rkSort">Ordenar por</label><select id="rkSort">
+      <option value="ganhoTot">Impacto no indicador total (p.p.)</option>
+      <option value="pot">Potencial de redução na rede (p.p.)</option>
+      <option value="atual">Ruptura atual</option>
+      <option value="pesq">Volume pesquisado</option>
+    </select></div>
+    <div class="f"><label for="rkMin">Mínimo de lojas</label><select id="rkMin"><option>1</option><option selected>5</option><option>10</option><option>20</option><option>50</option></select></div>
+    <div class="f"><label for="rkTop">Exibir</label><select id="rkTop"><option value="20">Top 20</option><option value="50">Top 50</option><option value="100000">Todas</option></select></div>
+  </div>
+  <div class="tblwrap">
+  <table class="rk" id="rkTbl">
+    <thead><tr><th>#</th><th>Rede</th><th>Lojas</th><th>Cat. pesquisadas</th><th>Cat. em ruptura</th><th>Ruptura atual</th><th>Potencial de redução</th><th>Ruptura simulada</th><th>Impacto no total</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  </div>
+</section>
+</div>
+
+<!-- ================= ABA ANÁLISE POR MOTIVO ================= -->
+<div id="tabMot" hidden>
+<section class="card amtop">
+  <div class="f"><label for="amMot">Motivo da ruptura</label><select id="amMot"></select></div>
+  <div class="btns" style="justify-content:flex-end">
+    <button class="btn hot" id="amZero">Zerar motivo em todas as redes</button>
+    <button class="btn" id="amZeroCrit">Zerar só nas redes 🔴 prioritárias</button>
+    <button class="btn pri" id="amReset">Limpar simulação deste motivo</button>
+  </div>
+</section>
+
+<section class="kpis">
+  <div class="card kpi"><div class="lab" id="amL1">% atual do motivo</div><div class="val" id="amK1"></div><div class="det" id="amK1d"></div></div>
+  <div class="card kpi sim"><div class="lab">% simulado do motivo</div><div class="val" id="amK2"></div><div class="det" id="amK2d"></div></div>
+  <div class="card kpi red"><div class="lab">Redução do motivo</div><div class="val" id="amK3"></div><div class="det" id="amK3d"></div></div>
+  <div class="card kpi"><div class="lab">Peso do motivo na ruptura</div><div class="val" id="amK4"></div><div class="det" id="amK4d"></div></div>
+</section>
+
+<section class="card" style="margin-bottom:14px">
+  <h2>Impacto na Ruptura Mix Ideal</h2>
+  <p class="hint" id="amImpHint"></p>
+  <div class="impact" id="amImpact"></div>
+  <div class="answer" id="amAnswer"></div>
+</section>
+
+<section class="card" style="margin-bottom:14px">
+  <h2 id="amChartTit">Representatividade do motivo por rede</h2>
+  <p class="hint">Representatividade = ruptura do motivo na rede ÷ ruptura total do motivo no universo filtrado. Barra clara = parte já resolvida no cenário. Clique na barra da rede para filtrá-la (clique de novo para voltar a todas).</p>
+  <div id="amChart"></div>
+</section>
+
+<section class="card" style="margin-bottom:14px">
+  <h2>Ranking de prioridade — onde atuar primeiro</h2>
+  <p class="hint">Ordenado pela representatividade do motivo (maior → menor). Edite <b>% simulado</b> (ou use <b>zerar</b>/<b>voltar</b>) na rede, na loja (PDV) ou na categoria da loja: o efeito vale também no Simulador principal. Clique no nome da rede para abri-la no Simulador; use <b>▸</b> para ver as lojas da rede e, na loja, as categorias.</p>
+  <div class="plegend">
+    <span class="prio">🔴 Crítica — redes que somam os primeiros 50% do motivo</span>
+    <span class="prio">🟠 Alta — até 80%</span>
+    <span class="prio">🟡 Média — até 95%</span>
+    <span class="prio">🟢 Baixa — últimos 5%</span>
+  </div>
+  <div class="rkctl">
+    <div class="f"><label for="amTop">Exibir</label><select id="amTop"><option value="30">Top 30</option><option value="60">Top 60</option><option value="100000">Todas</option></select></div>
+  </div>
+  <div class="tblwrap">
+  <table class="am" id="amTbl">
+    <thead><tr><th>#</th><th>Prioridade</th><th>Rede</th><th>Lojas</th><th>Cat. em ruptura (motivo)</th><th>% do motivo</th><th>Represen&shy;tatividade</th><th>Acumu&shy;lado</th><th>% simulado</th><th>Redução do motivo</th><th>Rup. Mix da rede atual → simulada</th><th>Impacto na Rup. Mix</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  </div>
+</section>
+</div>
+
+<!-- ================= ABA EVOLUÇÕES ================= -->
+<div id="tabEvo" hidden>
+<section class="card" style="margin-bottom:14px">
+  <div class="evtop">
+    <div class="motf"><span>Meses no gráfico</span><div class="chips" id="evMes"></div></div>
+    <div class="motf"><span>Motivo da ruptura</span><div class="chips" id="evMot"></div></div>
+    <div class="rkctl" style="margin:0">
+      <div class="f"><label for="evSort">Ordenar por</label><select id="evSort">
+        <option value="vol">Volume de ruptura</option>
+        <option value="pct">% de ruptura no período</option>
+        <option value="piora">Maior piora vs mês anterior</option>
+        <option value="melhora">Maior melhora vs mês anterior</option>
+      </select></div>
+      <div class="f"><label for="evTop">Redes no gráfico</label><select id="evTop"><option value="10">Top 10</option><option value="15" selected>Top 15</option><option value="20">Top 20</option></select></div>
+      <div class="f"><label for="evMin">Mínimo de lojas (rede)</label><select id="evMin"><option>1</option><option selected>5</option><option>10</option><option>20</option><option>50</option></select></div>
+    </div>
+  </div>
+  <p class="hint" id="evHint" style="margin:10px 0 0"></p>
+</section>
+
+<section class="card" style="margin-bottom:14px">
+  <h2 id="evRedeTit">Evolução mensal por rede</h2>
+  <p class="hint">Cada grupo de colunas é uma rede; cada coluna, um mês (mais clara = mais antigo). Clique numa rede para filtrá-la (clique de novo para voltar a todas).</p>
+  <div class="legend" id="evLeg1"></div>
+  <div class="evchart" id="evRede"></div>
+  <p class="evnota">* A evolução (▲ piorou / ▼ melhorou) compara sempre o <b>último mês marcado</b> com o <b>mês imediatamente anterior</b> (mesmo desmarcado). O mês atual é parcial (só as semanas já disponíveis na base). <span id="evComp1"></span></p>
+</section>
+
+<section class="card" style="margin-bottom:14px">
+  <h2 id="evRegTit">Evolução mensal por regional</h2>
+  <p class="hint">Mesma leitura, agrupado por Regional Merchan. Clique numa regional para filtrá-la (clique de novo para voltar a todas).</p>
+  <div class="legend" id="evLeg2"></div>
+  <div class="evchart" id="evReg"></div>
+  <p class="evnota">* A evolução (▲ piorou / ▼ melhorou) compara sempre o <b>último mês marcado</b> com o <b>mês imediatamente anterior</b> (mesmo desmarcado). O mês atual é parcial (só as semanas já disponíveis na base). <span id="evComp2"></span></p>
+</section>
+</div>
+
+</div>
+<div id="tip" role="tooltip"></div>
+
+<!-- dados: JSON compactado (gzip + base64), lido como texto e descompactado ao abrir (igual ao dashboard) -->
+<script type="text/plain" id="dados"></script>
+<!-- código do simulador: guardado como texto e executado depois que os dados são descompactados -->
+
+<script>
+// Carrega os dados e inicializa o simulador no mesmo script,
+// sem criar/injetar uma segunda tag <script> (bloqueada pela CSP do SharePoint).
+(async () => {
+  try {
+    const u = new Uint8Array(await (await fetch('dados_simulador.bin')).arrayBuffer());
+    const txt = await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+    window.__D = JSON.parse(txt);
+
+    // Código original do simulador executado diretamente neste contexto.
+
+const D = window.__D;
+// cenário: red[m] = fração de redução geral do motivo; ov[rede][m] = fração específica da rede (prevalece);
+// ovP[pdv][m] = fração específica da loja (prevalece sobre a rede); ovC[pdv][cat][m] = fração da categoria na loja (prevalece sobre a loja)
+const S = {tab:'sim', sem:new Set(), f:{}, rede:-1, mot:new Set(), red:{}, ov:{}, ovP:{}, ovC:{}, am:-1, openSim:new Set(), openMot:new Set()};
+const $ = id => document.getElementById(id);
+const nf = (x,d=2) => x.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const pct = (x,d=2) => nf(x*100,d)+'%';
+const pp = (x,d=2) => nf(x*100,d)+' p.p.';
+const int = x => x.toLocaleString('pt-BR');
+const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const parseNum = s => parseFloat(String(s).replace('%','').replace(/\./g,'').replace(',','.'));
+const R = D.rows; // [sem,pdv,rede,reg,macro,uf,canal,st,r,p]
+const NS = D.dic.st.length, NR = D.dic.rede.length;
+
+// motivos: status com ruptura > 0 na base, ordem fixa por volume total (cor segue o motivo, não o ranking)
+const stTot = new Array(NS).fill(0);
+for (const x of R) stTot[x[7]] += x[8];
+const MOT = D.dic.st.map((_,i)=>i).filter(i=>stTot[i]>0).sort((a,b)=>stTot[b]-stTot[a]);
+const COLOR = {}; MOT.forEach((m,k)=>COLOR[m]=`var(--m${k+1})`);
+MOT.forEach(m=>S.mot.add(m));
+S.am = MOT[0];
+const SEM = D.semOrdem;
+const semLbl = i => D.dic.sem[i];
+// meses: semana pertence ao mês que o modelo atribui (27/set–03/out = outubro)
+const MESES = [...new Set(D.semMes)].sort((a,b)=>a-b);
+const semDoMes = m => SEM.filter(i=>D.semMes[i]===m).map(semLbl);
+// período do mês: ignora semana que começa depois do mês (ex.: 1 loja de 01/nov–07/nov atribuída a outubro)
+const ABV_N = {jan:1,fev:2,mar:3,abr:4,mai:5,jun:6,jul:7,ago:8,set:9,out:10,nov:11,dez:12};
+const periodoMes = m => { const t = semDoMes(m), f = t.filter(s=>ABV_N[s.split(' - ')[0].split('/')[1]]<=m), w = f.length ? f : t;
+  return w.length ? `${w[0].split(' - ')[0]}–${w[w.length-1].split(' - ')[1]}` : ''; };
+// mês parcial = último mês da base com menos de 4 semanas (leva o período no nome)
+const MES_NM = {1:'Janeiro',2:'Fevereiro',3:'Março',4:'Abril',5:'Maio',6:'Junho',7:'Julho',8:'Agosto',9:'Setembro',10:'Outubro',11:'Novembro',12:'Dezembro'};
+const mesParcial = m => m===Math.max(...MESES) && semDoMes(m).length<4;
+const MES_NOME = Object.fromEntries(MESES.map(m=>[m, `${MES_NM[m]}/2026`]));   // só o mês (pedido 11/11); as semanas ficam no filtro Semana
+const MES_COMPLETOS = MESES.filter(m=>!mesParcial(m));
+S.meses = new Set([MES_COMPLETOS.length ? Math.max(...MES_COMPLETOS) : Math.max(...MESES)]);   // abre no último mês completo
+const semVis = () => SEM.filter(i=>S.meses.has(D.semMes[i]));
+const semOk = s => S.meses.has(D.semMes[s]) && (S.sem.size===0 || S.sem.has(s));
+const periodTxt = () => [...S.meses].sort((a,b)=>a-b).map(m=>MES_NOME[m]).join(' + ');
+// numeração da semana recomeça em S1 a cada mês; com mais de um mês marcado, leva o mês junto (S1/out)
+const MES_ABV = {1:'jan',2:'fev',3:'mar',4:'abr',5:'mai',6:'jun',7:'jul',8:'ago',9:'set',10:'out',11:'nov',12:'dez'};
+const semTag = i => 'S'+(SEM.filter(j=>D.semMes[j]===D.semMes[i]).indexOf(i)+1) + (S.meses.size>1 ? '/'+MES_ABV[D.semMes[i]] : '');
+const semTxt = () => periodTxt() + ' · ' + (S.sem.size ? [...S.sem].sort((a,b)=>SEM.indexOf(a)-SEM.indexOf(b)).map(semTag).join(', ') : 'todas as semanas');
+function semChips(){
+  const fs = $('fSem');
+  fs.innerHTML = `<button class="chip" data-s="all" aria-pressed="${S.sem.size===0}">Todas</button>` +
+    semVis().map(i=>`<button class="chip" data-s="${i}" aria-pressed="${S.sem.has(i)}">${semTag(i)} · ${esc(semLbl(i))}</button>`).join('');
+}
+// recorte = filtros ativos, exceto Rede (a rede é tratada à parte: rankings mostram todas as redes do recorte)
+const recorteTxt = () => FORDER.filter(d=>d!=='rede' && S.f[d]).map(d=>{ const s=S.f[d];
+  return s.size===1 ? fLabel(d,[...s][0]) : `${FDIM[d]}: ${s.size} selecionados`; });
+const redeNmF = (todas='Todas as redes') => !S.f.rede ? todas : S.f.rede.size===1 ? D.dic.rede[[...S.f.rede][0]] : `${S.f.rede.size} redes selecionadas`;
+
+function eff(rede, m){ const o=S.ov[rede]; return (o && m in o) ? o[m] : (S.red[m]||0); }
+function effP(rede, pdv, m){ const o=S.ovP[pdv]; return (o && m in o) ? o[m] : eff(rede, m); }
+function effC(rede, pdv, c, m){ const o=S.ovC[pdv]&&S.ovC[pdv][c]; return (o && m in o) ? o[m] : effP(rede, pdv, m); }
+const ovCats = () => Object.values(S.ovC).flatMap(cs=>Object.values(cs));
+const hasScenario = () => MOT.some(m=>S.red[m]>0) || [...Object.values(S.ov), ...Object.values(S.ovP), ...ovCats()].some(o=>Object.values(o).some(v=>v>0));
+const nAjustes = () => { const k = os => os.reduce((a,o)=>a+Object.keys(o).length,0);
+  return {rede:k(Object.values(S.ov)), loja:k(Object.values(S.ovP)), cat:k(ovCats())}; };
+const ajustesTxt = () => { const n=nAjustes();
+  return [n.rede&&`${n.rede} por rede`, n.loja&&`${n.loja} por loja`, n.cat&&`${n.cat} por categoria`].filter(Boolean).join(' · '); };
+
+// ---------- filtros (mesmos do dashboard: atributos do perfil da loja + Loja + Categoria; seleção múltipla em cascata)
+// cada linha da base aponta para um perfil (x[10]); D.pf.col[atributo][perfil] = índice em D.pf.dic[atributo]
+const PF = D.pf;
+const FDIM = {regagrup:'Macroregional (Regional Agrup.)', regmerch:'Regional Merchan', regvendas:'Regional Vendas', uf:'UF',
+  canalmacro:'Canal Macro', canal:'Canal', diretor:'Diretor (Canal)', rede:'Rede', bandeira:'Bandeira', tipoloja:'Tipo de Loja',
+  lojasalvo:'Lojas Alvo', clube:'Clube dos Presidentes', kam:'KAM', gerente:'Gerente Comercial AP', supap:'Supervisor de Vendas AP',
+  vendap:'Vendedor AP', supcliven:'Supervisor (CLIVEN)', vendcliven:'Vendedor (CLIVEN)', loja:'Loja (PDV)', cat:'Categoria'};
+const MAIN_F = ['regagrup','regmerch','canal','tipoloja','rede','loja','cat'];
+const MORE_F = ['regvendas','uf','bandeira','lojasalvo','clube','kam','gerente','supap','vendap','supcliven','vendcliven','diretor'];
+const FORDER = [...MAIN_F, ...MORE_F];
+const fLabel = (d,i) => { if (d==='cat') return D.cat.cats[i] || '(vazio)'; if (d==='loja') return D.pdvNome[i] || D.pdvCod[i];
+  const v = PF.dic[d][i]; return v==='' ? '(vazio)' : v; };
+// perfis de cada loja (para cruzar o filtro Loja com os demais)
+const PDV_PF = new Map();
+for (const rows of [R, D.evo.rows]) for (const x of rows){ let s=PDV_PF.get(x[1]); if(!s) PDV_PF.set(x[1], s=new Set()); s.add(x[10]); }
+// máscara de perfis que passam nos filtros de atributo (skip = atributo ignorado, para a cascata)
+function pfMaskFor(skip){
+  const mk = new Uint8Array(PF.n).fill(1);
+  for (const d of PF.attrs){
+    if (d===skip || !S.f[d]) continue;
+    const col = PF.col[d], s = S.f[d];
+    for (let p=0;p<PF.n;p++) if (mk[p] && !s.has(col[p])) mk[p]=0;
+  }
+  if (skip!=='loja' && S.f.loja){
+    const ok = new Uint8Array(PF.n);
+    for (const l of S.f.loja) for (const p of PDV_PF.get(l)||[]) ok[p]=1;
+    for (let p=0;p<PF.n;p++) mk[p] &= ok[p];
+  }
+  return mk;
+}
+let PFM = new Uint8Array(PF.n).fill(1);   // todos os filtros menos Rede
+function updFiltros(){
+  PFM = pfMaskFor('rede');   // a loja em si é checada na linha (x[1])
+  S.rede = S.f.rede && S.f.rede.size===1 ? [...S.f.rede][0] : -1;
+}
+const lojaOk = pdv => !S.f.loja || S.f.loja.has(pdv);
+const redeOk = r => !S.f.rede || S.f.rede.has(r);
+const isSelR = r => !!S.f.rede && S.f.rede.has(r);
+function matchBase(x){ return PFM[x[10]] && lojaOk(x[1]); }
+const byLbl = d => (a,b)=>fLabel(d,a).localeCompare(fLabel(d,b),'pt-BR');
+function optionsFor(d){
+  if (d==='cat') return D.cat.cats.map((_,i)=>i).sort(byLbl(d)).map(i=>({i, avail:true}));
+  const mk = pfMaskFor(d);
+  if (d==='loja'){
+    const av = new Set();
+    for (const [l,ps] of PDV_PF) for (const p of ps) if (mk[p]){ av.add(l); break; }
+    return D.pdvCod.map((_,i)=>i).filter(i=>PDV_PF.has(i)).sort(byLbl(d)).map(i=>({i, avail:av.has(i)}));
+  }
+  const col = PF.col[d], av = new Uint8Array(PF.dic[d].length), used = new Uint8Array(PF.dic[d].length);
+  for (let p=0;p<PF.n;p++){ used[col[p]]=1; if (mk[p]) av[col[p]]=1; }
+  return PF.dic[d].map((_,i)=>i).filter(i=>used[i]).sort(byLbl(d)).map(i=>({i, avail:!!av[i]}));
+}
+function ddButton(d){
+  const s = S.f[d], n = s ? s.size : 0;
+  const val = n===0 ? 'Todos' : n===1 ? fLabel(d,[...s][0]) : `${n} selecionados`;
+  return `<div class="dd" data-dim="${d}"><button class="dd-btn ${n?'on':''}" aria-haspopup="listbox" aria-expanded="false"><b>${FDIM[d]}</b><span>${esc(val)}</span><svg width="10" height="10" viewBox="0 0 10 10"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button></div>`;
+}
+function renderFBar(){
+  $('fMain').innerHTML = MAIN_F.map(ddButton).join('');
+  $('fMore').innerHTML = MORE_F.map(ddButton).join('');
+  const chips = [];
+  for (const d of FORDER) if (S.f[d]) for (const k of S.f[d])
+    chips.push(`<span class="fchip"><b>${FDIM[d]}:</b><span title="${esc(fLabel(d,k))}">${esc(fLabel(d,k))}</span><button aria-label="Remover filtro" data-dim="${d}" data-k="${k}">×</button></span>`);
+  $('fChips').innerHTML = chips.join(''); $('fChips').hidden = !chips.length;
+  const nMore = MORE_F.filter(d=>S.f[d]).length;
+  $('btnMore').textContent = ($('fMore').hidden ? '+ Mais filtros' : '− Menos filtros') + (nMore ? ` (${nMore})` : '');
+}
+function aplicaFiltros(){ updFiltros(); renderFBar(); render(); }
+function setFiltro(d, set){ if (set && set.size) S.f[d] = set; else delete S.f[d]; aplicaFiltros(); }
+function selectRede(i){ setFiltro('rede', i>=0 ? new Set([i]) : null); }
+let openDD = null;
+function closeDD(){ if (!openDD) return; const p = openDD.querySelector('.dd-pop'); if (p) p.remove(); openDD.querySelector('.dd-btn').setAttribute('aria-expanded','false'); openDD = null; }
+function openDropdown(wrap){
+  closeDD();
+  const d = wrap.dataset.dim, opts = optionsFor(d), sel = new Set(S.f[d] || []);
+  const pop = document.createElement('div');
+  pop.className = 'dd-pop'; pop.setAttribute('role','dialog');
+  pop.innerHTML = `<input type="search" placeholder="Buscar ${esc(FDIM[d].toLowerCase())}…" aria-label="Buscar"><div class="dd-list" role="listbox" aria-multiselectable="true"></div><div class="dd-foot"><button class="lnk" data-a="all">Selecionar visíveis</button><button class="lnk" data-a="none">Limpar</button><button class="btn pri" data-a="ok">Aplicar</button></div>`;
+  wrap.appendChild(pop);
+  const rc = pop.getBoundingClientRect(); if (rc.right > innerWidth - 8){ pop.style.left='auto'; pop.style.right='0'; }
+  const list = pop.querySelector('.dd-list'), q = pop.querySelector('input');
+  let visible = [];
+  const draw = () => {
+    const t = norm(q.value.trim());
+    visible = opts.filter(o => !t || norm(fLabel(d,o.i)).includes(t) || (d==='loja' && String(D.pdvCod[o.i]).includes(t)));
+    list.innerHTML = visible.slice(0,400).map(o=>`<label class="dd-opt ${o.avail?'':'na'}"><input type="checkbox" value="${o.i}" ${sel.has(o.i)?'checked':''}><span>${esc(fLabel(d,o.i))}${d==='loja'?` <small>${esc(D.pdvCod[o.i])}</small>`:''}</span></label>`).join('') +
+      (visible.length>400 ? `<div class="hint" style="padding:6px;margin:0">+${int(visible.length-400)} itens — refine a busca</div>` : '') +
+      (!visible.length ? `<div class="hint" style="padding:6px;margin:0">Nenhum item encontrado.</div>` : '');
+  };
+  draw();
+  const ok = () => { closeDD(); setFiltro(d, sel); };
+  q.addEventListener('input', draw);
+  list.addEventListener('change', e=>{ const v=+e.target.value; e.target.checked ? sel.add(v) : sel.delete(v); });
+  pop.addEventListener('click', e=>{
+    const a = e.target.dataset && e.target.dataset.a; if (!a) return;
+    if (a==='all'){ visible.forEach(o=>sel.add(o.i)); draw(); }
+    if (a==='none'){ sel.clear(); draw(); }
+    if (a==='ok') ok();
+  });
+  q.addEventListener('keydown', e=>{ if (e.key==='Enter') ok(); if (e.key==='Escape') closeDD(); });
+  wrap.querySelector('.dd-btn').setAttribute('aria-expanded','true');
+  openDD = wrap;
+  setTimeout(()=>q.focus(), 0);
+}
+document.addEventListener('click', e=>{
+  const b = e.target.closest('.dd-btn');
+  if (b){ const w=b.parentElement; if (openDD===w) closeDD(); else openDropdown(w); return; }
+  if (openDD && !e.target.closest('.dd-pop')) closeDD();
+  const cx = e.target.closest('.fchip button[data-dim]');
+  if (cx){ const s = new Set(S.f[cx.dataset.dim]); s.delete(+cx.dataset.k); setFiltro(cx.dataset.dim, s); }
+});
+document.addEventListener('keydown', e=>{ if (e.key==='Escape') closeDD(); });
+$('btnClear').onclick = ()=>{ S.f = {}; aplicaFiltros(); };
+$('btnMore').onclick = ()=>{ const m=$('fMore'); m.hidden=!m.hidden; $('btnMore').setAttribute('aria-expanded', String(!m.hidden)); renderFBar(); };
+
+// linhas da base: sem filtro de Categoria = grão loja × semana × status (D.rows);
+// com filtro de Categoria = grão loja × semana × categoria × status (x[11] = categoria), só das categorias marcadas
+let _rc = {k:null, rows:null};
+function baseRows(){
+  if (!S.f.cat) return R;
+  const k = [...S.f.cat].sort((a,b)=>a-b).join(',');
+  if (_rc.k===k) return _rc.rows;
+  const out = [];
+  for (let p=0;p<D.nPdv;p++) for (let j=CT.off[p]; j<CT.off[p+1]; j++){
+    if (!S.f.cat.has(CT.cat[j])) continue;
+    const g = CT.grps[CT.grp[j]];
+    out.push([CT.sem[j], p, g[0], g[1], g[2], 0, g[3], CT.st[j], CT.r[j], CT.p[j], g[4], CT.cat[j]]);
+  }
+  _rc = {k, rows:out};
+  return out;
+}
+// fração resolvida no cenário para a linha (linha com categoria usa o ajuste da categoria da loja)
+function fracRow(x, E){
+  if (x.length>11){ const oc = S.ovC[x[1]] && S.ovC[x[1]][x[11]]; if (oc && x[7] in oc) return oc[x[7]]; }
+  const op = S.ovP[x[1]];
+  return (op && x[7] in op) ? op[x[7]] : E[x[2]*NS+x[7]];
+}
+
+// ---------- caixa de seleção com busca (substitui visualmente o <select>, que continua sendo a fonte do valor)
+const norm = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase();
+function combo(sel){
+  const wrap = document.createElement('div'); wrap.className = 'cb';
+  const inp = document.createElement('input');
+  inp.type = 'text'; inp.autocomplete = 'off'; inp.placeholder = 'Digite para buscar…'; inp.id = sel.id + '_q';
+  inp.setAttribute('role','combobox'); inp.setAttribute('aria-expanded','false');
+  const lb = document.querySelector(`label[for="${sel.id}"]`); if (lb) lb.htmlFor = inp.id;
+  const lst = document.createElement('div'); lst.className = 'lst'; lst.hidden = true; lst.setAttribute('role','listbox');
+  sel.hidden = true; sel.after(wrap); wrap.append(inp, lst);
+  let items = [], act = 0, typed = false;
+  const txt = () => sel.selectedOptions[0] ? sel.selectedOptions[0].text : '';
+  const sync = () => { if (document.activeElement !== inp) inp.value = txt(); };
+  sel._sync = sync;
+  new MutationObserver(sync).observe(sel, {childList:true});
+  function mark(){
+    lst.querySelectorAll('.opt').forEach((d,k)=>d.classList.toggle('act', k===act));
+    const a = lst.querySelector('.opt.act'); if (a) a.scrollIntoView({block:'nearest'});
+  }
+  function draw(){
+    const q = typed ? norm(inp.value.trim()) : '';
+    items = [...sel.options].filter(o => !q || norm(o.text).includes(q));
+    act = typed ? 0 : Math.max(0, items.findIndex(o=>o.value===sel.value));
+    const MAX = 400;
+    lst.innerHTML = items.length ? items.slice(0,MAX).map((o,k)=>`<div class="opt${o.value===sel.value?' sel':''}" role="option" data-k="${k}">${esc(o.text)}</div>`).join('') +
+      (items.length>MAX ? `<div class="more">+${int(items.length-MAX)} — continue digitando</div>` : '') : '<div class="more">Nada encontrado</div>';
+    lst.hidden = false; inp.setAttribute('aria-expanded','true'); mark();
+  }
+  function close(){ lst.hidden = true; typed = false; inp.setAttribute('aria-expanded','false'); }
+  function pick(k){
+    const o = items[k]; close();
+    if (o && sel.value !== o.value){ sel.value = o.value; sel.dispatchEvent(new Event('change')); }
+    inp.value = txt(); inp.blur();
+  }
+  inp.onfocus = () => { inp.select(); typed = false; draw(); };
+  inp.oninput = () => { typed = true; draw(); };
+  inp.onblur = () => setTimeout(()=>{ if (document.activeElement!==inp){ close(); inp.value = txt(); } }, 120);
+  inp.onkeydown = e => {
+    if (e.key==='ArrowDown'){ e.preventDefault(); if (lst.hidden) draw(); else { act=Math.min(act+1, Math.min(items.length,400)-1); mark(); } }
+    else if (e.key==='ArrowUp'){ e.preventDefault(); act=Math.max(act-1,0); mark(); }
+    else if (e.key==='Enter'){ e.preventDefault(); if (!lst.hidden) pick(act); }
+    else if (e.key==='Escape'){ close(); inp.value = txt(); inp.blur(); }
+  };
+  lst.onmousedown = e => { e.preventDefault(); const d = e.target.closest('.opt'); if (d) pick(+d.dataset.k); };
+  sync();
+}
+const syncCombos = () => document.querySelectorAll('select').forEach(s=>s._sync && s._sync());
+function buildFilters(){
+  const fmes = $('fMes');
+  fmes.innerHTML = MESES.map(m=>`<button class="chip" data-mes="${m}" aria-pressed="${S.meses.has(m)}" title="Clique para ver só este mês · Ctrl + clique para somar meses">${MES_NOME[m]}</button>`).join('');
+  fmes.onclick = e=>{
+    const b = e.target.closest('.chip'); if(!b) return;
+    const m=+b.dataset.mes;
+    // clique troca de mês (só as semanas dele aparecem); Ctrl/Shift + clique soma ou tira meses
+    if (e.ctrlKey || e.metaKey || e.shiftKey){ if (S.meses.has(m)) { if (S.meses.size>1) S.meses.delete(m); } else S.meses.add(m); }
+    else S.meses = new Set([m]);
+    for (const i of [...S.sem]) if (!S.meses.has(D.semMes[i])) S.sem.delete(i);
+    fmes.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed', S.meses.has(+c.dataset.mes)));
+    semChips(); render();
+  };
+  $('fSem').onclick = e=>{
+    const b = e.target.closest('.chip'); if(!b) return;
+    if (b.dataset.s==='all') S.sem.clear();
+    else { const i=+b.dataset.s; S.sem.has(i)?S.sem.delete(i):S.sem.add(i); if (S.sem.size===semVis().length) S.sem.clear(); }
+    semChips(); render();
+  };
+  semChips();
+  const fm = $('fMot');
+  fm.innerHTML = MOT.map(m=>`<button class="chip" data-m="${m}" aria-pressed="true"><i class="swatch" style="background:${COLOR[m]}"></i>${esc(D.dic.st[m])}</button>`).join('');
+  fm.onclick = e=>{
+    const b = e.target.closest('.chip'); if(!b) return;
+    const m=+b.dataset.m;
+    if (S.mot.has(m)) { if (S.mot.size>1) S.mot.delete(m); } else S.mot.add(m);
+    fm.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed', S.mot.has(+c.dataset.m)));
+    render();
+  };
+  $('amMot').innerHTML = `<option value="-1">Todos os motivos (ruptura total)</option>` + MOT.map(m=>`<option value="${m}">${esc(D.dic.st[m])}</option>`).join('');
+  $('amMot').value = S.am;
+  $('amMot').onchange = e=>{ S.am=+e.target.value; render(); };
+  document.querySelector('.tabs').onclick = e=>{
+    const b=e.target.closest('.tab'); if(!b) return; setTab(b.dataset.tab);
+  };
+  updFiltros(); renderFBar();
+  combo($('amMot'));
+}
+function setTab(t){
+  S.tab=t;
+  document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected', b.dataset.tab===t));
+  $('tabSim').hidden = t!=='sim'; $('tabMot').hidden = t!=='mot'; $('tabEvo').hidden = t!=='evo'; $('motfRow').hidden = t!=='sim';
+  $('fMes').parentElement.hidden = $('fSem').parentElement.hidden = t==='evo';   // Evoluções tem histórico mensal próprio
+  render();
+}
+
+// ---------- agregação (r = ruptura, p = pesquisadas, mot = ruptura por motivo, gain = categorias recuperadas no cenário)
+const newG = () => ({r:0,p:0,mot:{},gain:{},pdv:new Set()});
+function addRow(g,x,gn){ g.r+=x[8]; g.p+=x[9]; if (g.pdv) g.pdv.add(x[1]); if (x[8]){ g.mot[x[7]]=(g.mot[x[7]]||0)+x[8]; if (gn) g.gain[x[7]]=(g.gain[x[7]]||0)+gn; } }
+function agg(){
+  const E = new Float64Array(NR*NS);
+  for (const m of MOT) if (S.red[m]) for (let r=0;r<NR;r++) E[r*NS+m]=S.red[m];
+  for (const [r,o] of Object.entries(S.ov)) for (const [m,v] of Object.entries(o)) E[(+r)*NS+(+m)]=v;
+  const tot = newG(), wk = {}, rede = new Map(), grand = {r:0,p:0};
+  // ruptura total: todas as redes/regionais/canais/categorias nas semanas selecionadas
+  for (const x of R) if (semOk(x[0])){ grand.r+=x[8]; grand.p+=x[9]; }
+  const BR = baseRows();
+  for (const x of BR){
+    if (!semOk(x[0]) || !matchBase(x)) continue;
+    const gn = x[8] ? x[8]*fracRow(x, E) : 0;
+    let rd = rede.get(x[2]); if(!rd){ rd=newG(); rede.set(x[2],rd); }
+    addRow(rd,x,gn);                     // todas as redes do recorte (rankings)
+    if (!redeOk(x[2])) continue;
+    addRow(tot,x,gn);
+    let w = wk[x[0]]; if(!w){ w=wk[x[0]]={r:0,p:0,mot:{},gain:{}}; }
+    addRow(w,x,gn);
+  }
+  const add = (g,st,d) => { if (g) g.gain[st]=(g.gain[st]||0)+d; };
+  if (BR===R) catCorr(Object.keys(S.ovC).map(Number), (rd, pdv, sem, st, d)=>{   // com filtro de Categoria o ajuste já entra na linha
+    add(rede.get(rd), st, d);
+    if (!redeOk(rd)) return;
+    add(tot, st, d); add(wk[sem], st, d);
+  });
+  return {tot,wk,rede,grand,E};
+}
+// ajustes por categoria: diferença entre o % da categoria e o % da loja, sobre as linhas loja × semana × categoria do recorte
+function catCorr(pdvs, fn){
+  for (const pdv of pdvs){
+    const cs = S.ovC[pdv]; if (!cs) continue;
+    for (let j=CT.off[pdv]; j<CT.off[pdv+1]; j++){
+      const r = CT.r[j], o = cs[CT.cat[j]], st = CT.st[j];
+      if (!r || !o || !(st in o) || !semOk(CT.sem[j])) continue;
+      const g = CT.grps[CT.grp[j]];
+      if (!PFM[g[4]] || !lojaOk(pdv)) continue;
+      const d = r*(o[st] - effP(g[0], pdv, st));
+      if (d) fn(g[0], pdv, CT.sem[j], st, d);
+    }
+  }
+}
+// lojas (PDV) de uma rede no recorte atual; o cenário da rede vale para cada loja dela, salvo ajuste da loja/categoria
+const pdvNm = i => D.pdvNome[i] || D.pdvCod[i];
+function aggLojas(rede){
+  const mp = new Map(), BR = baseRows();
+  for (const x of BR){
+    if (x[2]!==rede || !semOk(x[0]) || !matchBase(x)) continue;
+    let g = mp.get(x[1]); if(!g){ g={r:0,p:0,mot:{},gain:{}}; mp.set(x[1],g); }
+    addRow(g, x, x[8] ? x[8]*(x.length>11 ? effC(x[2],x[1],x[11],x[7]) : effP(x[2],x[1],x[7])) : 0);
+  }
+  if (BR===R) catCorr(Object.keys(S.ovC).map(Number).filter(p=>mp.has(p)), (rd, pdv, sem, st, d)=>{
+    if (rd===rede){ const g=mp.get(pdv); g.gain[st]=(g.gain[st]||0)+d; }
+  });
+  return mp;
+}
+// redes de cada loja (para limpar ajustes de loja/categoria quando a rede é editada)
+const PDV_REDES = new Map();
+for (const x of R){ let s=PDV_REDES.get(x[1]); if(!s) PDV_REDES.set(x[1], s=new Set()); s.add(x[2]); }
+const tgBtn = (i, open) => `<button class="tg" data-tg="${i}" aria-expanded="${open}" title="${open?'Recolher':'Abrir'} lojas">${open?'▾':'▸'}</button>`;
+
+// ---------- abertura por categoria (loja × semana × categoria × status, colunas binárias ordenadas por loja)
+const CT = (()=>{
+  const c = D.cat, raw = atob(c.b64), u = new Uint8Array(raw.length);
+  for (let i=0;i<raw.length;i++) u[i] = raw.charCodeAt(i);
+  const col = {};
+  for (const [k,[o,t]] of Object.entries(c.layout)) col[k] = t==='H' ? new Uint16Array(u.buffer,o,c.n) : new Uint8Array(u.buffer,o,c.n);
+  return {...col, off:c.off, cats:c.cats, grps:c.grp};
+})();
+S.openLoja = new Set();   // chave "rede:pdv"
+const tglBtn = (rede, pdv) => { const open = S.openLoja.has(rede+':'+pdv);
+  return `<button class="tg" data-tgl="${rede}:${pdv}" aria-expanded="${open}" title="${open?'Recolher':'Abrir'} categorias">${open?'▾':'▸'}</button>`; };
+function aggCats(pdv, rede){
+  const mp = new Map();
+  for (let j=CT.off[pdv]; j<CT.off[pdv+1]; j++){
+    if (!semOk(CT.sem[j])) continue;
+    const g = CT.grps[CT.grp[j]];
+    if (g[0]!==rede || !PFM[g[4]] || (S.f.cat && !S.f.cat.has(CT.cat[j]))) continue;
+    const c = CT.cat[j], st = CT.st[j], r = CT.r[j];
+    let a = mp.get(c); if (!a){ a={r:0,p:0,mot:{},gain:{}}; mp.set(c,a); }
+    a.r += r; a.p += CT.p[j];
+    if (r){ a.mot[st]=(a.mot[st]||0)+r; const gn=r*effC(rede,pdv,c,st); if (gn) a.gain[st]=(a.gain[st]||0)+gn; }
+  }
+  return mp;
+}
+const motTxt = a => MOT.filter(m=>a.mot[m]).map(m=>`${D.dic.st[m]} ${a.mot[m]}`).join(' · ');
+function catsRank(pdv, rede, key, totP){
+  return [...aggCats(pdv, rede).entries()].filter(([,a])=>a.p>0).map(([c,a])=>{
+    const s = simulate(a);
+    return {c, a, pesq:a.p, atual:s.atual, pot:s.atual-s.sim, sim:s.sim, ganhoTot:(s.atual-s.sim)*a.p/totP};
+  }).sort((x,y)=>y[key]-x[key] || y.atual-x.atual || y.pesq-x.pesq).map(x=>`<tr class="ct"><td></td>
+    <td title="${esc(CT.cats[x.c])}${x.a.r?' — '+esc(motTxt(x.a)):''}">${esc(CT.cats[x.c])}${x.a.r?`<small> · ${esc(motTxt(x.a))}</small>`:''}</td><td></td>
+    <td>${int(x.pesq)}</td><td>${int(x.a.r)}</td><td>${pct(x.atual)}</td><td class="${x.pot>0?'imp':''}">${pp(x.pot)}</td>
+    <td style="color:var(--sim)">${pct(x.sim)}</td><td>${pp(x.ganhoTot,4)}</td></tr>`).join('');
+}
+// motivo da Análise por Motivo: m = -1 → todos os motivos (ruptura total)
+const mR = (g,m) => m<0 ? g.r : (g.mot[m]||0);
+const mG = (g,m) => m<0 ? MOT.reduce((a,k)=>a+(g.gain[k]||0),0) : (g.gain[m]||0);
+const mNm = m => m<0 ? 'Todos os motivos' : D.dic.st[m];
+const mCor = m => m<0 ? 'var(--atual)' : COLOR[m];
+const hasOv = (o,m) => !!o && (m<0 ? Object.keys(o).length>0 : m in o);
+function catsMotivo(pdv, rede, m, lojaRm, P){
+  const all = [...aggCats(pdv, rede).entries()];
+  const cs = all.filter(([,a])=>mR(a,m)>0).sort((x,y)=>mR(y[1],m)-mR(x[1],m) || y[1].p-x[1].p);
+  let cum = 0;
+  return cs.map(([c,a])=>{
+    const rm=mR(a,m), gn=mG(a,m), s=simulate(a); cum += rm/lojaRm;
+    const isOv = hasOv(S.ovC[pdv] && S.ovC[pdv][c], m);
+    return `<tr class="ct" data-rd="${rede}" data-p="${pdv}" data-c="${c}"><td></td><td></td><td title="${esc(CT.cats[c])} — ${esc(motTxt(a))}">${esc(CT.cats[c])}<small> · ${esc(motTxt(a))}</small></td><td></td><td>${int(rm)}</td>
+      <td>${pct(rm/a.p)}</td><td>${pct(rm/lojaRm,1)} <small>da loja</small></td><td>${pct(cum,1)}</td>
+      <td>${simInp((rm-gn)/a.p, gn, isOv, CT.cats[c], 'nesta categoria da loja')}</td><td class="${gn>0?'imp':''}">${gn>0?'−'+pp(gn/a.p):'0,00 p.p.'}</td>
+      <td>${pct(s.atual)} → <span style="color:var(--sim)">${pct(s.sim)}</span></td><td class="${gn>0?'imp':''}">${gn>0?'−'+pp(gn/P,4):'0,0000 p.p.'}</td></tr>`;
+  }).join('') + (all.length>cs.length ? `<tr class="ct"><td></td><td></td><td colspan="10" style="text-align:left;color:var(--muted)">+ ${all.length-cs.length} categoria(s) da loja sem ruptura${m<0?'':' por este motivo'}</td></tr>` : '');
+}
+function simulate(g){
+  if (!g.p) return {atual:0, sim:0, imp:{}, impTot:0};
+  const atual = g.r/g.p; let impTot = 0; const imp = {};
+  for (const m of MOT){ imp[m]=(g.gain[m]||0)/g.p; impTot+=imp[m]; }
+  return {atual, sim:Math.max(0, atual-impTot), imp, impTot};
+}
+
+// ---------- edição do cenário
+// define o % simulado do motivo m no recorte atual: rede selecionada -> ajuste da rede; todas -> geral
+function applySim(m, val, rede=S.rede){
+  const g = rede>=0 ? (A.rede.get(rede)||newG()) : A.tot;
+  const cur=(g.mot[m]||0)/(g.p||1);
+  if (cur<=0) return;
+  const frac = 1 - Math.min(cur, Math.max(0, val))/cur;
+  if (rede>=0){
+    (S.ov[rede] ||= {})[m] = frac;
+    if (frac<1e-9 && !(S.red[m]>0)) delete S.ov[rede][m];
+    clearBelow(m, rede);
+  } else {
+    if (frac<1e-9) delete S.red[m]; else S.red[m]=frac;
+    for (const o of Object.values(S.ov)) delete o[m];
+    clearBelow(m);
+  }
+}
+function setAll(m, frac){ if (frac>0) S.red[m]=frac; else delete S.red[m]; for (const o of Object.values(S.ov)) delete o[m]; clearBelow(m); }
+// remove ajustes de loja/categoria do motivo m: de todas as lojas, das lojas de uma rede, ou só as categorias de uma loja
+function clearBelow(m, rede=-1, pdv=-1){
+  const inScope = p => pdv>=0 ? p===pdv : (rede<0 || PDV_REDES.get(p)?.has(rede));
+  if (pdv<0) for (const p in S.ovP) if (inScope(+p)) delete S.ovP[p][m];
+  for (const p in S.ovC) if (inScope(+p)) for (const c in S.ovC[p]) delete S.ovC[p][c][m];
+}
+// % simulado do motivo m numa loja (vale para todas as categorias dela)
+function applySimLoja(m, val, rede, pdv){
+  const g = aggLojas(rede).get(pdv), cur = g ? (g.mot[m]||0)/(g.p||1) : 0;
+  if (cur<=0) return;
+  const frac = 1 - Math.min(cur, Math.max(0, val))/cur, o = (S.ovP[pdv] ||= {});
+  o[m] = frac;
+  if (frac<1e-9 && !(eff(rede,m)>0)) delete o[m];
+  clearBelow(m, -1, pdv);
+}
+// % simulado do motivo m numa categoria da loja
+function applySimCat(m, val, rede, pdv, c){
+  const a = aggCats(pdv, rede).get(c), cur = a ? (a.mot[m]||0)/(a.p||1) : 0;
+  if (cur<=0) return;
+  const frac = 1 - Math.min(cur, Math.max(0, val))/cur, o = ((S.ovC[pdv] ||= {})[c] ||= {});
+  o[m] = frac;
+  if (frac<1e-9 && !(effP(rede,pdv,m)>0)) delete o[m];
+}
+// linha da tabela da Análise por Motivo -> nível certo (rede, loja ou categoria)
+function applySimRow(tr, val){
+  const d = tr.dataset;
+  const lvl = d.c!=null ? (m,v)=>applySimCat(m, v, +d.rd, +d.p, +d.c)
+            : d.p!=null ? (m,v)=>applySimLoja(m, v, +d.rd, +d.p)
+            : (m,v)=>applySim(m, v, +d.r);
+  if (S.am>=0) return lvl(S.am, val);
+  // todos os motivos: o % digitado é a nova ruptura total do nível; cada motivo cai na mesma proporção
+  const g = d.c!=null ? aggCats(+d.p, +d.rd).get(+d.c) : d.p!=null ? aggLojas(+d.rd).get(+d.p) : A.rede.get(+d.r);
+  if (!g || !g.p || !g.r) return;
+  const cur = g.r/g.p, keep = Math.min(cur, Math.max(0, val))/cur;
+  for (const m of MOT) if (g.mot[m]) lvl(m, g.mot[m]/g.p*keep);
+}
+const motsAm = () => S.am<0 ? MOT : [S.am];
+const simInp = (v, gn, ov, lbl, what) => `<div class="siminp"><button class="mini" data-act="zero" title="Zerar motivo ${what}">zerar</button><button class="mini" data-act="back" ${gn>0?'':'disabled'} title="Voltar ao valor atual">voltar</button><input type="text" class="${ov?'ov':''}" inputmode="decimal" value="${nf(v*100)}" aria-label="% simulado ${esc(lbl)}">%</div>`;
+
+// ---------- render
+let A;
+function render(dragging){
+  A = agg();
+  const t = A.tot, s = simulate(t);
+  const redeNm = redeNmF();
+  const extra = recorteTxt().join(' · ');
+  $('ctx').innerHTML = `<b>${esc(redeNm)}</b> · ${semTxt()}${extra?' · '+esc(extra):''}`;
+  if (S.tab==='sim'){
+    $('compTit').textContent = `${redeNm} — Composição da ruptura`;
+    $('kAtual').textContent = t.p ? pct(s.atual) : '—';
+    $('kAtualD').textContent = t.p ? `${int(t.r)} categorias em ruptura de ${int(t.p)} pesquisadas · ${int(t.pdv.size)} lojas` : 'sem dados no recorte';
+    $('kSim').textContent = t.p ? pct(s.sim) : '—';
+    $('kSimD').textContent = s.impTot>0 ? `≈ ${int(Math.round(t.r - s.sim*t.p))} categorias em ruptura` : 'sem cenário aplicado';
+    $('kPP').textContent = t.p ? pp(s.atual-s.sim) : '—';
+    $('kPPD').textContent = s.impTot>0 ? `≈ ${int(Math.round((s.atual-s.sim)*t.p))} categorias recuperadas` : 'altere a coluna Simulado';
+    $('kRel').textContent = s.atual>0 ? pct((s.atual-s.sim)/s.atual,1) : '—';
+    $('simHint').innerHTML = (S.rede>=0 ? `Alterações valem só para <b>${esc(redeNm)}</b>.` : `Alterações valem para <b>todas as redes</b> (substituem ajustes por rede do motivo).`) +
+      ' Edite a coluna <b>Simulado</b> (ou use o controle deslizante). Nunca passa do atual nem fica abaixo de 0%.';
+    renderComp(t,s); if (!dragging) renderSim(t,s); renderTotal(t); renderCmp(s); renderWeeks(); renderRank();
+  } else if (S.tab==='mot') renderMotivo();
+  else renderEvo();
+  const n = ajustesTxt();
+  document.querySelector('.tab[data-tab=sim]').innerHTML = 'Simulador' + (hasScenario()?`<span class="tag">cenário ativo${n?` · ajustes: ${n}`:''}</span>`:'');
+  syncCombos();
+}
+
+function renderComp(t,s){
+  const vis = MOT.filter(m=>S.mot.has(m));
+  const max = Math.max(1e-9,...vis.map(m=>(t.mot[m]||0)/(t.p||1)));
+  $('stack').innerHTML = t.p ? MOT.map(m=>{
+    const v=(t.mot[m]||0)/t.p; if(!v) return '';
+    return `<div style="flex:${v*1e4} 1 0;background:${COLOR[m]};opacity:${S.mot.has(m)?1:.3}" data-m="${m}" data-tip="${esc(D.dic.st[m])}\n${pct(v)} · ${pct(v/s.atual,1)} da ruptura"></div>`;
+  }).join('') : '';
+  $('stackMax').textContent = t.p ? 'Ruptura atual ' + pct(s.atual) : '';
+  $('motRows').innerHTML = vis.map(m=>{
+    const v=(t.mot[m]||0)/(t.p||1), sv=v-(s.imp[m]||0);
+    return `<div class="mrow" data-m="${m}" data-tip="${esc(D.dic.st[m])}\nAtual ${pct(v)} · Simulado ${pct(sv)}\n${int(t.mot[m]||0)} categorias em ruptura">
+      <div class="nm"><i class="swatch" style="background:${COLOR[m]}"></i>${esc(D.dic.st[m])}</div>
+      <div class="track"><div class="a" style="width:${v/max*100}%;background:${COLOR[m]}"></div><div class="s" style="width:${sv/max*100}%;background:${COLOR[m]}"></div></div>
+      <div class="v">${pct(v)}<small>${s.atual?pct(v/s.atual,1):'—'} da ruptura</small></div></div>`;
+  }).join('');
+}
+
+function renderSim(t,s){
+  const tb = $('simTbl').tBodies[0];
+  const vis = MOT.filter(m=>S.mot.has(m));
+  tb.innerHTML = vis.map(m=>{
+    const v=(t.mot[m]||0)/(t.p||1), sv=v-(s.imp[m]||0);
+    const dis = v<=0 ? 'disabled' : '';
+    return `<tr data-m="${m}"><td><i class="swatch" style="background:${COLOR[m]}"></i>${esc(D.dic.st[m])}</td>
+      <td>${pct(v)}</td><td>${s.atual?pct(v/s.atual,1):'—'}</td>
+      <td><div class="siminp"><button class="mini" data-act="zero" ${dis} title="Zerar motivo">zerar</button><button class="mini" data-act="back" ${s.imp[m]>0?'':'disabled'} title="Voltar ao valor atual">voltar</button>
+        <input type="range" min="0" max="${v}" step="${v/1000||0.0001}" value="${sv}" ${dis} aria-label="Simulado ${esc(D.dic.st[m])}">
+        <input type="text" inputmode="decimal" value="${nf(sv*100)}" ${dis} aria-label="Novo percentual de ${esc(D.dic.st[m])}">%</div></td>
+      <td class="${s.imp[m]>0?'imp':''}">${s.imp[m]>0?'−'+pp(s.imp[m]):'0,00 p.p.'}</td></tr>`;
+  }).join('');
+  const hidden = MOT.filter(m=>!S.mot.has(m)).reduce((a,m)=>a+(t.mot[m]||0),0)/(t.p||1);
+  $('simTbl').tFoot.innerHTML =
+    (hidden>0 ? `<tr><td style="font-weight:400;color:var(--muted)">Motivos fora do filtro</td><td style="font-weight:400">${pct(hidden)}</td><td></td><td></td><td></td></tr>` : '') +
+    `<tr><td>Ruptura Mix Ideal</td><td>${pct(s.atual)}</td><td>100%</td><td style="color:var(--sim)">${pct(s.sim)}</td><td class="imp">${s.impTot>0?'−'+pp(s.atual-s.sim):'0,00 p.p.'}</td></tr>`;
+  const changed = MOT.filter(m=>(s.imp[m]||0)>0);
+  const redeNm = redeNmF('o total das redes');
+  $('answer').innerHTML = !t.p ? 'Sem dados no recorte selecionado.' : changed.length===0
+    ? `Ruptura Mix Ideal atual de <b style="color:var(--ink)">${pct(s.atual)}</b> em ${esc(redeNm)}. Altere um ou mais motivos para ver o novo resultado.`
+    : `Resolvendo ${changed.map(m=>`<i>${esc(D.dic.st[m])}</i> (${pct((t.mot[m]||0)/t.p)} → ${pct((t.mot[m]||0)/t.p-s.imp[m])})`).join(', ')}, a Ruptura Mix Ideal de ${esc(redeNm)} cairia de ${pct(s.atual)} para <b>${pct(s.sim)}</b> — ganho de <b>${pp(s.atual-s.sim)}</b> (${pct((s.atual-s.sim)/s.atual,1)}).`;
+}
+// efeito do cenário (aplicado ao recorte filtrado) sobre a ruptura total
+function totRow(nm, sub, g, gain){
+  if (!g.p) return '';
+  const at = g.r/g.p, si = Math.max(0,(g.r-gain)/g.p);
+  return `<div class="totrow"><div class="nm">${esc(nm)}<small>${esc(sub)}</small></div>
+    <div class="c"><small>Atual</small><b>${pct(at)}</b></div>
+    <div class="c s"><small>Simulada</small><b>${pct(si)}</b></div>
+    <div class="c g"><small>Redução</small><b>${gain>0?'−'+pp(at-si):'0,00 p.p.'}</b><small>${at>0?pct((at-si)/at,1)+' relativa':''}</small></div></div>`;
+}
+function renderTotal(t){
+  const gain = MOT.reduce((a,m)=>a+(t.gain[m]||0), 0); // categorias que deixam de estar em ruptura
+  const recorte = recorteTxt();
+  const quem = S.f.rede ? redeNmF() : (recorte.length ? 'todas as redes de '+recorte.join(' · ') : 'todas as redes');
+  let rows = totRow('Ruptura Mix Ideal total', `${semTxt()} · todas as redes, regionais, canais e categorias`, A.grand, gain);
+  if (recorte.length && S.f.rede){
+    const g = [...A.rede.values()].reduce((a,r)=>({r:a.r+r.r,p:a.p+r.p}),{r:0,p:0});
+    rows += totRow('Total do recorte', `${recorte.join(' · ')} · todas as redes`, g, gain);
+  }
+  $('totBox').innerHTML = `<h3>Efeito na Ruptura Total</h3>
+    <p class="hint">Quanto a ruptura total mudaria resolvendo os motivos simulados <b>apenas</b> em ${esc(quem)}.
+    ${gain>0?`≈ ${int(Math.round(gain))} categorias deixam de estar em ruptura. `:''}${esc(quem)} = ${pct(t.p/(A.grand.p||1),1)} das categorias pesquisadas no total.</p>${rows}`;
+}
+
+$('simTbl').addEventListener('change', e=>{
+  const tr=e.target.closest('tr[data-m]'); if(!tr) return;
+  const m=+tr.dataset.m;
+  if (e.target.type==='text'){ const n=parseNum(e.target.value); if(!isNaN(n)) applySim(m, n/100); render(); }
+  if (e.target.type==='range') render();
+});
+$('simTbl').addEventListener('input', e=>{
+  if (e.target.type!=='range') return;
+  const tr=e.target.closest('tr[data-m]'), v=+e.target.value;
+  applySim(+tr.dataset.m, v);
+  // durante o arraste a tabela não é redesenhada (manteria o controle preso); render completo ao soltar
+  tr.querySelector('input[type=text]').value = nf(v*100);
+  render(true);
+});
+$('simTbl').addEventListener('click', e=>{
+  const b=e.target.closest('[data-act]'); if(!b) return;
+  applySim(+b.closest('tr').dataset.m, b.dataset.act==='back' ? Infinity : 0); render();
+});
+$('bZeroAll').onclick = ()=>{ MOT.filter(m=>S.mot.has(m)).forEach(m=>applySim(m,0)); render(); };
+$('bHalf').onclick = ()=>{ MOT.filter(m=>S.mot.has(m)).forEach(m=>{ const g=A.tot; applySim(m,(g.mot[m]||0)/(g.p||1)/2); }); render(); };
+$('bReset').onclick = ()=>{ S.red={}; S.ov={}; S.ovP={}; S.ovC={}; render(); };
+// clique na composição -> simulador
+function sendToSim(m){
+  if (!S.mot.has(m)) return;
+  const tr = $('simTbl').querySelector(`tr[data-m="${m}"]`); if(!tr) return;
+  tr.scrollIntoView({behavior:'smooth',block:'center'});
+  tr.classList.remove('flash'); void tr.offsetWidth; tr.classList.add('flash');
+  const inp = tr.querySelector('input[type=text]'); if (inp && !inp.disabled){ inp.focus(); inp.select(); }
+}
+$('motRows').onclick = e=>{ const r=e.target.closest('[data-m]'); if(r) sendToSim(+r.dataset.m); };
+$('stack').onclick = e=>{ const r=e.target.closest('[data-m]'); if(r) sendToSim(+r.dataset.m); };
+
+// ---------- gráficos (SVG)
+function niceMax(v){ const c=[.004,.008,.012,.016,.02,.03,.04,.08,.12,.16,.2,.24,.32,.4,.6,.8,1]; return c.find(x=>x>=v*1.08)||1; }
+function renderCmp(s){
+  const W=360,H=250,L=44,B=30,T=24, w=W-L-12, h=H-B-T;
+  const mx = niceMax(Math.max(s.atual,.1));
+  const y = v => T + h - v/mx*h;
+  let g='';
+  for (let k=0;k<=4;k++){ const v=mx*k/4; g+=`<line class="grid" x1="${L}" x2="${W-12}" y1="${y(v)}" y2="${y(v)}"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${nf(v*100,0)}%</text>`; }
+  const bars=[['Atual',s.atual,'var(--atual)'],['Simulado',s.sim,'var(--sim)']];
+  const bw=64, gap=(w-2*bw)/3;
+  bars.forEach(([n,v,c],i)=>{
+    const x=L+gap+(bw+gap)*i, top=y(v), hh=Math.max(0,T+h-top);
+    g+=`<path d="M${x},${T+h} V${top+Math.min(4,hh)} q0,-4 4,-4 h${bw-8} q4,0 4,4 V${T+h} Z" fill="${c}" data-tip="${n}: ${pct(v)}"/>`;
+    g+=`<text class="lbl" x="${x+bw/2}" y="${top-7}" text-anchor="middle">${pct(v,1)}</text><text x="${x+bw/2}" y="${H-10}" text-anchor="middle">${n}</text>`;
+  });
+  if (.1<=mx) g+=`<line x1="${L}" x2="${W-12}" y1="${y(.1)}" y2="${y(.1)}" stroke="var(--meta)" stroke-dasharray="4 4" stroke-width="1.5"/><text x="${W-14}" y="${y(.1)-5}" text-anchor="end" style="fill:var(--meta)">Meta 10%</text>`;
+  if (s.atual-s.sim>0){ const x=L+gap+bw+gap/2; g+=`<text x="${x}" y="${(y(s.atual)+y(s.sim))/2+4}" text-anchor="middle" class="lbl" style="fill:var(--good)">−${pp(s.atual-s.sim,1)}</text>`; }
+  g+=`<line class="base" x1="${L}" x2="${W-12}" y1="${T+h}" y2="${T+h}"/>`;
+  $('cmpChart').innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Ruptura atual ${pct(s.atual)}, simulada ${pct(s.sim)}">${g}</svg>`;
+}
+function renderWeeks(){
+  const ws = SEM.filter(i=>A.wk[i]).map(i=>({i, ...simulate(A.wk[i])}));
+  const W=720,H=250,L=44,B=34,T=24, w=W-L-12, h=H-B-T;
+  if (!ws.length){ $('wkChart').innerHTML='<p class="hint">Sem dados.</p>'; return; }
+  const mx = niceMax(Math.max(.1,...ws.map(d=>d.atual)));
+  const y = v => T + h - v/mx*h;
+  let g='';
+  for (let k=0;k<=4;k++){ const v=mx*k/4; g+=`<line class="grid" x1="${L}" x2="${W-12}" y1="${y(v)}" y2="${y(v)}"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${nf(v*100,0)}%</text>`; }
+  const slot=w/ws.length, bw=Math.min(54,slot/3.2);
+  ws.forEach((d,k)=>{
+    const cx=L+slot*k+slot/2;
+    [[d.atual,'var(--atual)','Atual',-1],[d.sim,'var(--sim)','Simulado',1]].forEach(([v,c,n,side])=>{
+      const x = side<0 ? cx-bw-1 : cx+1, top=y(v), hh=Math.max(0,T+h-top);
+      g+=`<path d="M${x},${T+h} V${top+Math.min(4,hh)} q0,-4 4,-4 h${bw-8} q4,0 4,4 V${T+h} Z" fill="${c}" data-tip="${semTag(d.i)} · ${esc(semLbl(d.i))}\n${n}: ${pct(v)}${side>0?'\nRedução: '+pp(d.atual-d.sim):''}"/>`;
+      g+=`<text x="${x+bw/2}" y="${top-6}" text-anchor="middle" class="lbl" style="font-size:11px">${pct(v,1)}</text>`;
+    });
+    g+=`<text x="${cx}" y="${H-12}" text-anchor="middle">${semTag(d.i)} · ${esc(semLbl(d.i))}</text>`;
+  });
+  if (.1<=mx) g+=`<line x1="${L}" x2="${W-12}" y1="${y(.1)}" y2="${y(.1)}" stroke="var(--meta)" stroke-dasharray="4 4" stroke-width="1.5"/>`;
+  g+=`<line class="base" x1="${L}" x2="${W-12}" y1="${T+h}" y2="${T+h}"/>`;
+  $('wkChart').innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Ruptura atual e simulada por semana">${g}</svg>`;
+}
+
+function scenarioTxt(){
+  const geral = MOT.filter(m=>S.red[m]>0).map(m=>`${esc(D.dic.st[m])} −${pct(S.red[m],0)}`);
+  const n = ajustesTxt();
+  return (geral.length ? `Cenário geral: ${geral.join(', ')}. ` : '') + (n ? `Ajustes específicos: ${n}. ` : '');
+}
+function renderRank(){
+  const totP = [...A.rede.values()].reduce((a,r)=>a+r.p,0);
+  const minL = +$('rkMin').value, top = +$('rkTop').value, key = $('rkSort').value;
+  let rows = [...A.rede.entries()].filter(([,r])=>r.p>0 && r.pdv.size>=minL).map(([i,r])=>{
+    const s = simulate(r);
+    return {i, lojas:r.pdv.size, pesq:r.p, rup:r.r, atual:s.atual, pot:s.atual-s.sim, sim:s.sim, ganhoTot:(s.atual-s.sim)*r.p/totP};
+  });
+  rows.sort((a,b)=>b[key]-a[key] || b.atual-a.atual);
+  const maxPot = Math.max(1e-9,...rows.map(r=>r[key==='pot'?'pot':'ganhoTot']));
+  $('rkHint').innerHTML = (hasScenario() ? scenarioTxt()
+    : `<b>Nenhum cenário definido</b> — altere a coluna Simulado para calcular o potencial. `) +
+    `“Impacto no total” = quanto a rede reduziria a ruptura do recorte inteiro (pondera pelo volume). ${int(rows.length)} redes com ≥ ${minL} loja(s). Clique numa rede para simulá-la; <b>▸</b> abre as lojas (PDV).`;
+  const ref = key==='pot'?'pot':'ganhoTot';
+  $('rkTbl').tBodies[0].innerHTML = rows.slice(0,top).map((r,k)=>`<tr data-r="${r.i}" class="${isSelR(r.i)?'sel':''}">
+    <td>${k+1}</td><td title="${esc(D.dic.rede[r.i])}">${tgBtn(r.i, S.openSim.has(r.i))}${esc(D.dic.rede[r.i])}</td><td>${int(r.lojas)}</td><td>${int(r.pesq)}</td><td>${int(r.rup)}</td>
+    <td>${pct(r.atual)}</td><td class="${r.pot>0?'imp':''}"><span class="bar-in" style="width:${r[ref]/maxPot*60}px"></span>${pp(r.pot)}</td>
+    <td style="color:var(--sim);font-weight:600">${pct(r.sim)}</td><td>${pp(r.ganhoTot,3)}</td></tr>` +
+    (S.openSim.has(r.i) ? lojasRank(r.i, key, totP) : '')).join('');
+}
+function lojasRank(rede, key, totP){
+  const ls = [...aggLojas(rede).entries()].filter(([,g])=>g.p>0).map(([pdv,g])=>{
+    const s = simulate(g);
+    return {pdv, g, pesq:g.p, atual:s.atual, pot:s.atual-s.sim, sim:s.sim, ganhoTot:(s.atual-s.sim)*g.p/totP};
+  }).sort((a,b)=>b[key]-a[key] || b.atual-a.atual);
+  return ls.map(l=>`<tr class="lj"><td></td><td title="${esc(pdvNm(l.pdv))} · código ${esc(D.pdvCod[l.pdv])}">${tglBtn(rede,l.pdv)}${esc(pdvNm(l.pdv))}</td><td></td><td>${int(l.pesq)}</td><td>${int(l.g.r)}</td>
+    <td>${pct(l.atual)}</td><td class="${l.pot>0?'imp':''}">${pp(l.pot)}</td><td style="color:var(--sim)">${pct(l.sim)}</td><td>${pp(l.ganhoTot,3)}</td></tr>` +
+    (S.openLoja.has(rede+':'+l.pdv) ? catsRank(l.pdv, rede, key, totP) : '')).join('');
+}
+for (const id of ['rkSort','rkMin','rkTop']) $(id).onchange = renderRank;
+const toggleLoja = k => { S.openLoja.has(k) ? S.openLoja.delete(k) : S.openLoja.add(k); };
+$('rkTbl').tBodies[0].onclick = e=>{
+  const tl=e.target.closest('[data-tgl]');
+  if (tl){ toggleLoja(tl.dataset.tgl); renderRank(); return; }
+  const tg=e.target.closest('[data-tg]');
+  if (tg){ const i=+tg.dataset.tg; S.openSim.has(i)?S.openSim.delete(i):S.openSim.add(i); renderRank(); return; }
+  const tr=e.target.closest('tr[data-r]'); if(!tr) return;
+  selectRede(+tr.dataset.r); window.scrollTo({top:0,behavior:'smooth'});
+};
+
+// ---------- aba ANÁLISE POR MOTIVO
+const PRIO = [[.5,'Crítica','🔴','var(--p1)'],[.8,'Alta','🟠','var(--p2)'],[.95,'Média','🟡','var(--p3)'],[Infinity,'Baixa','🟢','var(--p4)']];
+let AM = [];
+function motivoRows(){
+  const m = S.am;
+  const redes = [...A.rede.entries()].filter(([i])=>redeOk(i));
+  const motTot = redes.reduce((a,[,r])=>a+mR(r,m),0);
+  const P = A.tot.p;
+  let cum = 0;
+  return {motTot, rows: redes.filter(([,r])=>mR(r,m)>0)
+    .sort((a,b)=>mR(b[1],m)-mR(a[1],m) || b[1].p-a[1].p)
+    .map(([i,r])=>{
+      const rm = mR(r,m), gn = mG(r,m), rep = rm/motTot;
+      const pr = PRIO.find(q=>cum < q[0]-1e-12); cum += rep;
+      const s = simulate(r);
+      return {i, r, rm, gn, rep, cum, pr, cur:rm/r.p, sim:(rm-gn)/r.p, atual:s.atual, rsim:s.sim, impU:gn/P};
+    })};
+}
+function renderMotivo(){
+  const m = S.am, t = A.tot, s = simulate(t), nm = mNm(m), todos = m<0;
+  const {motTot, rows} = motivoRows(); AM = rows;
+  const P = t.p||1, gainM = mG(t,m);
+  const quem = S.f.rede ? redeNmF() : (recorteTxt().length ? 'redes de '+recorteTxt().join(' · ') : 'todas as redes');
+  $('amL1').textContent = `% atual — ${nm}`;
+  $('amK1').textContent = pct(motTot/P);
+  $('amK1d').textContent = `${int(motTot)} categorias em ruptura${todos?'':' por este motivo'} · ${int(rows.length)} redes`;
+  $('amK2').textContent = pct((motTot-gainM)/P);
+  $('amK2d').textContent = gainM>0 ? `≈ ${int(Math.round(motTot-gainM))} categorias ainda em ruptura` : (todos ? 'sem simulação' : 'sem simulação para este motivo');
+  $('amK3').textContent = gainM>0 ? '−'+pp(gainM/P) : '0,00 p.p.';
+  $('amK3d').textContent = motTot ? `${pct(gainM/motTot,1)} ${todos?'da ruptura':'do motivo'} resolvido` : '';
+  $('amK4').textContent = t.r ? pct(motTot/t.r,1) : '—';
+  $('amK4d').textContent = todos ? `soma de todos os motivos = Ruptura Mix Ideal (${pct(s.atual)})` : `da Ruptura Mix Ideal (${pct(s.atual)}) vem deste motivo`;
+  $('amZero').textContent = todos ? 'Zerar todos os motivos em todas as redes' : 'Zerar motivo em todas as redes';
+  $('amReset').textContent = todos ? 'Limpar simulação de todos os motivos' : 'Limpar simulação deste motivo';
+  // impacto na ruptura mix
+  const outros = s.impTot - gainM/P;
+  $('amImpHint').textContent = `Universo: ${quem} · ${semTxt()}. A simulada considera o cenário completo` + (outros>1e-12 ? ` (inclui ${pp(outros)} de outros motivos já simulados).` : '.');
+  const gainAll = MOT.reduce((a,k)=>a+(t.gain[k]||0),0);
+  const g = A.grand, gAt = g.r/(g.p||1), gSi = Math.max(0,(g.r-gainAll)/(g.p||1));
+  $('amImpact').innerHTML = `
+    <div class="c"><small>Ruptura Mix Ideal atual</small><b>${pct(s.atual)}</b><div class="det">${int(t.r)} de ${int(t.p)} categorias</div></div>
+    <div class="c s"><small>Ruptura Mix Ideal simulada</small><b>${pct(s.sim)}</b><div class="det">≈ ${int(Math.round(t.r-gainAll))} categorias em ruptura</div></div>
+    <div class="c g"><small>Redução potencial</small><b>${s.impTot>0?'−'+pp(s.atual-s.sim):'0,00 p.p.'}</b><div class="det">${todos?'todos os motivos':'deste motivo'}: −${pp(gainM/P)}</div></div>
+    <div class="c"><small>Ruptura total (todas as redes)</small><b style="font-size:22px">${pct(gAt)} → <span style="color:var(--sim)">${pct(gSi)}</span></b><div class="det">redução de ${pp(gAt-gSi)} no indicador geral</div></div>`;
+  // resposta de priorização
+  const crit = rows.filter(r=>r.pr[1]==='Crítica');
+  const critGain = crit.reduce((a,r)=>a+r.rm,0)/P;
+  $('amAnswer').innerHTML = !rows.length ? `Nenhuma ruptura por <i>${esc(nm)}</i> no recorte.` :
+    `<b>Atue primeiro em:</b> ${crit.slice(0,6).map(r=>esc(D.dic.rede[r.i])).join(', ')}${crit.length>6?` e mais ${crit.length-6}`:''}. ` +
+    `${crit.length===1?'Essa rede concentra':`Essas ${crit.length} redes concentram`} ${pct(crit.reduce((a,r)=>a+r.rep,0),1)} de <i>${esc(nm)}</i>; ` +
+    `zerar ${todos?'a ruptura':'o motivo'} nelas reduziria a Ruptura Mix Ideal em <b>${pp(critGain)}</b> (de ${pct(s.atual)} para ${pct(Math.max(0,s.atual-critGain))}, sem os demais cenários). ` +
+    `Zerar em todas as redes: −${pp(motTot/P)}`;
+  // gráfico horizontal
+  const TOPN = 15, top = rows.slice(0,TOPN), rest = rows.slice(TOPN);
+  const maxRep = Math.max(1e-9,...top.map(r=>r.rep));
+  $('amChartTit').textContent = `Representatividade de “${nm}” por rede`;
+  const bar = (label, rep, repSim, color, tipTxt, prio, extra, ri) => `<div class="hbar clk${isSelR(ri)?' sel':''}" data-fr="${ri}" data-tip="${esc(tipTxt)}">
+      <div class="nm">${prio?`<span title="${prio[1]}">${prio[2]}</span> `:''}<a>${esc(label)}</a></div>
+      <div class="tr"><div style="width:${rep/maxRep*100}%;background:${color};opacity:.28"></div><div style="width:${repSim/maxRep*100}%;background:${color}"></div></div>
+      <div class="v">${pct(rep,1)} <small>${extra||''}</small></div></div>`;
+  let html = top.map(r=>bar(D.dic.rede[r.i], r.rep, (r.rm-r.gn)/motTot, mCor(m),
+    `${D.dic.rede[r.i]}\nRepresentatividade ${pct(r.rep,1)} (acum. ${pct(r.cum,1)})\n${int(r.rm)} categorias · ${pct(r.cur)} na rede\nPrioridade ${r.pr[1]}\n${r.i===S.rede?'Clique para voltar a todas as redes':'Clique para filtrar esta rede'}`, r.pr, `acum. ${pct(r.cum,0)}`, r.i)).join('');
+  if (rest.length){
+    const rr = rest.reduce((a,r)=>a+r.rep,0);
+    html += `<div class="hbar" style="border-top:1px solid var(--grid);margin-top:4px;padding-top:6px"><div class="nm" style="color:var(--muted)">Demais ${rest.length} redes</div>
+      <div style="color:var(--muted);font-size:12px">pulverizado — nenhuma acima de ${pct(rest[0].rep,1)} (ver ranking abaixo)</div><div class="v">${pct(rr,1)}</div></div>`;
+  }
+  $('amChart').innerHTML = html || '<p class="hint">Sem dados.</p>';
+  // tabela
+  const topSel = +$('amTop').value;
+  $('amTbl').tBodies[0].innerHTML = rows.slice(0,topSel).map((r,k)=>{
+    const isOv = hasOv(S.ov[r.i], m);
+    return `<tr data-r="${r.i}" class="${isSelR(r.i)?'sel':''}">
+    <td>${k+1}</td><td><span class="prio">${r.pr[2]} ${r.pr[1]}</span></td>
+    <td title="${esc(D.dic.rede[r.i])}">${tgBtn(r.i, isOpenMot(r.i))}<a data-open="${r.i}">${esc(D.dic.rede[r.i])}</a></td><td>${int(r.r.pdv.size)}</td><td>${int(r.rm)}</td>
+    <td>${pct(r.cur)}</td>
+    <td><div class="rep"><span style="width:${r.rep/(rows[0].rep||1)*60}px;background:${mCor(m)}"></span>${pct(r.rep,1)}</div></td>
+    <td>${pct(r.cum,1)}</td>
+    <td><div class="siminp"><button class="mini" data-act="zero" title="Zerar motivo nesta rede">zerar</button><button class="mini" data-act="back" ${r.gn>0?'':'disabled'} title="Voltar ao valor atual">voltar</button><input type="text" class="${isOv?'ov':''}" inputmode="decimal" value="${nf(r.sim*100)}" aria-label="% simulado ${esc(D.dic.rede[r.i])}">%</div></td>
+    <td class="${r.gn>0?'imp':''}">${r.gn>0?'−'+pp(r.gn/r.r.p):'0,00 p.p.'}</td>
+    <td>${pct(r.atual)} → <b style="color:var(--sim)">${pct(r.rsim)}</b></td>
+    <td class="${r.gn>0?'imp':''}">${r.gn>0?'−'+pp(r.impU,3):'0,000 p.p.'}</td></tr>` + (isOpenMot(r.i) ? lojasMotivo(r, m, P) : '');
+  }).join('') || `<tr><td colspan="12" style="text-align:center;color:var(--muted)">Sem ruptura${todos?'':' por este motivo'} no recorte.</td></tr>`;
+}
+// com uma rede filtrada, as lojas dela já abrem expandidas
+const closedMot = new Set();
+const isOpenMot = i => S.openMot.has(i) || (i===S.rede && !closedMot.has(i));
+function lojasMotivo(r, m, P){
+  const all = [...aggLojas(r.i).entries()];
+  const ls = all.filter(([,g])=>mR(g,m)>0).sort((a,b)=>mR(b[1],m)-mR(a[1],m) || b[1].p-a[1].p);
+  let cum = 0;
+  return ls.map(([pdv,g])=>{
+    const rm=mR(g,m), gn=mG(g,m), rep=rm/r.rm, s=simulate(g); cum+=rep;
+    const isOv = hasOv(S.ovP[pdv], m);
+    return `<tr class="lj" data-rd="${r.i}" data-p="${pdv}"><td></td><td></td><td title="${esc(pdvNm(pdv))} · código ${esc(D.pdvCod[pdv])}">${tglBtn(r.i,pdv)}${esc(pdvNm(pdv))}</td><td></td><td>${int(rm)}</td>
+      <td>${pct(rm/g.p)}</td><td>${pct(rep,1)} <small>da rede</small></td><td>${pct(cum,1)}</td>
+      <td>${simInp((rm-gn)/g.p, gn, isOv, pdvNm(pdv), 'nesta loja')}</td><td class="${gn>0?'imp':''}">${gn>0?'−'+pp(gn/g.p):'0,00 p.p.'}</td>
+      <td>${pct(s.atual)} → <span style="color:var(--sim)">${pct(s.sim)}</span></td><td class="${gn>0?'imp':''}">${gn>0?'−'+pp(gn/P,3):'0,000 p.p.'}</td></tr>` +
+      (S.openLoja.has(r.i+':'+pdv) ? catsMotivo(pdv, r.i, m, rm, P) : '');
+  }).join('') + (all.length>ls.length ? `<tr class="lj"><td></td><td></td><td colspan="10" style="text-align:left;color:var(--muted)">+ ${all.length-ls.length} loja(s) da rede sem ruptura${m<0?'':' por este motivo'}</td></tr>` : '');
+}
+// clique no nome da rede no gráfico: filtra a rede (clicar de novo na rede filtrada volta para todas)
+$('amChart').addEventListener('click', e=>{
+  const a=e.target.closest('[data-fr]'); if(!a) return;
+  const i=+a.dataset.fr; selectRede(isSelR(i) && S.f.rede.size===1 ? -1 : i);
+});
+$('amTop').onchange = ()=>render();
+$('amTbl').addEventListener('change', e=>{
+  if (e.target.type!=='text') return;
+  const n=parseNum(e.target.value);
+  if (!isNaN(n)) applySimRow(e.target.closest('tr'), n/100);
+  render();
+});
+$('amTbl').addEventListener('click', e=>{
+  const tl=e.target.closest('[data-tgl]');
+  if (tl){ toggleLoja(tl.dataset.tgl); render(); return; }
+  const tg=e.target.closest('[data-tg]');
+  if (tg){
+    const i=+tg.dataset.tg;
+    if (isOpenMot(i)){ S.openMot.delete(i); closedMot.add(i); } else { closedMot.delete(i); S.openMot.add(i); }
+    render(); return;
+  }
+  const z=e.target.closest('[data-act=zero]');
+  if (z){ applySimRow(z.closest('tr'), 0); render(); return; }
+  const v=e.target.closest('[data-act=back]');
+  if (v){ applySimRow(v.closest('tr'), Infinity); render(); return; }
+  const o=e.target.closest('[data-open]');
+  if (o){ selectRede(+o.dataset.open); setTab('sim'); window.scrollTo({top:0,behavior:'smooth'}); }
+});
+$('amZero').onclick = ()=>{ motsAm().forEach(m=>setAll(m, 1)); render(); };
+$('amZeroCrit').onclick = ()=>{ AM.filter(r=>r.pr[1]==='Crítica').forEach(r=>motsAm().forEach(m=>{ (S.ov[r.i] ||= {})[m]=1; clearBelow(m, r.i); })); render(); };
+$('amReset').onclick = ()=>{ motsAm().forEach(m=>setAll(m, 0)); render(); };
+
+// ---------- aba EVOLUÇÕES (dados reais, sem cenário): % ruptura dos motivos marcados ÷ pesquisadas, por MÊS
+// histórico mensal próprio (D.evo: julho → mês atual, [mês,pdv,rede,reg,macro,uf,canal,st,r,p]); não usa os filtros Mês/Semana
+S.evMot = new Set(MOT);
+const evAll = () => S.evMot.size===MOT.length;
+const EVM = D.evo.meses, ER = D.evo.rows, EVI = EVM.map((_,i)=>i);
+// evolução no grão mês × loja × categoria × status (só quando o filtro Categoria está ativo)
+const EC = (()=>{
+  const c = D.evo.cat, raw = atob(c.b64), u = new Uint8Array(raw.length);
+  for (let i=0;i<raw.length;i++) u[i] = raw.charCodeAt(i);
+  const col = {};
+  for (const [k,[o,t]] of Object.entries(c.layout)) col[k] = t==='I' ? new Uint32Array(u.buffer,o,c.n) : t==='H' ? new Uint16Array(u.buffer,o,c.n) : new Uint8Array(u.buffer,o,c.n);
+  return {...col, n:c.n};
+})();
+let _ec = {k:null, rows:null};
+function evoRows(){
+  if (!S.f.cat) return ER;
+  const k = [...S.f.cat].sort((a,b)=>a-b).join(',');
+  if (_ec.k===k) return _ec.rows;
+  const out = [];
+  for (let j=0;j<EC.n;j++){
+    if (!S.f.cat.has(EC.cat[j])) continue;
+    const g = CT.grps[EC.grp[j]];
+    out.push([EC.mes[j], EC.pdv[j], g[0], g[1], g[2], 0, g[3], EC.st[j], EC.r[j], EC.p[j], g[4], EC.cat[j]]);
+  }
+  _ec = {k, rows:out};
+  return out;
+}
+const MES_LONGO = {1:'Janeiro',2:'Fevereiro',3:'Março',4:'Abril',5:'Maio',6:'Junho',7:'Julho',8:'Agosto',9:'Setembro',10:'Outubro',11:'Novembro',12:'Dezembro'};
+const evParcial = i => i===EVI.length-1 && semDoMes(EVM[i]).length>0 && EVM[i]===Math.max(...MESES);
+const evLbl = i => `${MES_LONGO[EVM[i]]}/2026`;
+S.evMes = new Set(EVI);   // meses marcados no gráfico (todos ao abrir)
+// agrega todos os meses (o mês anterior ao último marcado entra na variação mesmo desmarcado); lojas só dos meses marcados
+function evoAgg(){
+  const all = evAll(), rede = new Map(), reg = new Map(), tot = {wk:{}, pdv:new Set()};
+  const add = (g,x,r) => { const w = (g.wk[x[0]] ||= {r:0,p:0}); w.r+=r; w.p+=x[9]; if (S.evMes.has(x[0])) g.pdv.add(x[1]); };
+  const put = (mp,k,x,r) => { let g = mp.get(k); if (!g) mp.set(k, g={wk:{}, pdv:new Set()}); add(g,x,r); };
+  for (const x of evoRows()){
+    if (!matchBase(x) || !redeOk(x[2])) continue;
+    const r = (all || S.evMot.has(x[7])) ? x[8] : 0;
+    add(tot,x,r); put(rede,x[2],x,r); put(reg,x[3],x,r);
+  }
+  return {tot, rede, reg};
+}
+const wkPct = (g,i) => { const w = i!=null && g.wk[i]; return w && w.p ? w.r/w.p : null; };
+const semAnt = i => i>0 ? i-1 : undefined;   // mês imediatamente anterior
+function evoStats(key, label, g, ws, last, prev){
+  let r=0, p=0;
+  const v = ws.map(i=>{ const w=g.wk[i]; if (!w || !w.p) return null; r+=w.r; p+=w.p; return w.r/w.p; });
+  const a = wkPct(g,last), b = wkPct(g,prev), hasD = a!=null && b!=null;
+  return {key, label, g, v, r, p, pct:p?r/p:0, last:a, prev:b, delta: hasD ? a-b : 0, hasD, lojas:g.pdv.size};
+}
+const EV_SORT = {vol:(a,b)=>b.r-a.r, pct:(a,b)=>b.pct-a.pct, piora:(a,b)=>b.delta-a.delta, melhora:(a,b)=>a.delta-b.delta};
+// semana mais recente = tom mais forte da rampa
+const wkCol = (k,n) => `var(--w${Math.max(1, 6-(n-1-k))})`;
+const wkTag = i => MES_ABV[EVM[i]] + (evParcial(i) ? '*' : '');
+function wrap2(s, n){
+  const ws = String(s).split(/\s+/); let a='', b='';
+  for (const w of ws){ if (!b && (a+' '+w).trim().length<=n) a=(a+' '+w).trim(); else b=(b+' '+w).trim(); }
+  if (!a){ a=b.slice(0,n); b=b.slice(n); }
+  return [a, b.length>n ? b.slice(0,n-1)+'…' : b];
+}
+function evoChart(groups, ws, selKey, fixKey){
+  if (!groups.length || !ws.length) return '<p class="hint">Sem dados no recorte.</p>';
+  const W=1240, L=46, Rm=8, B=70, w=W-L-Rm;
+  const bw0 = Math.min(30, (w/groups.length-12)/ws.length), vert = bw0<26;   // coluna estreita: % na vertical
+  const T = vert ? 50 : 24, H = vert ? 406 : 380, h = H-T-B;
+  const mx = niceMax(Math.max(1e-4, ...groups.flatMap(g=>g.v.filter(z=>z!=null))));
+  const y = v => T + h - v/mx*h, dg = mx<.04 ? 1 : 0;
+  let s = '';
+  for (let k=0;k<=4;k++){ const v=mx*k/4; s+=`<line class="grid" x1="${L}" x2="${W-Rm}" y1="${y(v)}" y2="${y(v)}"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${nf(v*100,dg)}%</text>`; }
+  const slot = w/groups.length, bw = Math.min(30, (slot-12)/ws.length), gw = bw*ws.length;
+  const chars = Math.max(6, Math.floor(slot/6.4));
+  groups.forEach((g,gi)=>{
+    const sx = L+slot*gi, x0 = sx+(slot-gw)/2, cx = sx+slot/2, fix = g.key===fixKey;
+    let bars = '';
+    ws.forEach((i,k)=>{
+      const v = g.v[k]; if (v==null) return;
+      const top = y(v), hh = T+h-top, x = x0+bw*k, rr = Math.min(3, (bw-1)/2, hh), wk = g.g.wk[i];
+      const prev = wkPct(g.g, semAnt(i));
+      const dTxt = prev!=null ? `\nvs mês anterior (${esc(evLbl(semAnt(i)))}): ${v-prev>0?'+':'−'}${pp(Math.abs(v-prev))}` : '';
+      bars += `<path d="M${x},${T+h} V${top+rr} q0,-${rr} ${rr},-${rr} h${Math.max(0,bw-1-2*rr)} q${rr},0 ${rr},${rr} V${T+h} Z" fill="${wkCol(k,ws.length)}" data-tip="${esc(g.label)}\n${esc(evLbl(i))}\nRuptura ${pct(v)}\n${int(wk.r)} em ruptura de ${int(wk.p)} pesquisadas${dTxt}"/>`;
+      const cxb = x+(bw-1)/2;
+      bars += vert
+        ? `<text transform="translate(${cxb+3.5},${top-4}) rotate(-90)" class="lbl" pointer-events="none" style="font-size:${bw>=11?10:9}px;font-weight:600">${pct(v,1)}</text>`
+        : `<text x="${cxb}" y="${top-5}" text-anchor="middle" class="lbl" pointer-events="none" style="font-size:10.5px">${pct(v,1)}</text>`;
+    });
+    const [l1,l2] = wrap2(g.label, chars);
+    const sg = Math.abs(g.delta)<.0005 ? 0 : Math.sign(g.delta);  // abaixo de 0,05 p.p. = estável
+    const dl = g.hasD ? `<text x="${cx}" y="${T+h+15}" text-anchor="middle" pointer-events="none" class="${sg>0?'up':sg<0?'dn':''}">${sg>0?'▲ +':sg<0?'▼ −':''}${nf(sg?Math.abs(g.delta)*100:0,1)} p.p.</text>` : '';
+    s += `<g class="grp${fix?' fix':''}${g.key===selKey?' sel':''}" ${fix?'':`data-k="${g.key}"`}><rect class="hit" x="${sx+1}" y="${T-14}" width="${slot-2}" height="${h+B+8}" rx="6" data-tip="${esc(g.label)}\n${pct(g.pct)} no período · ${int(g.lojas)} lojas${fix?'':'\n'+(g.key===selKey?'Clique para voltar a todas':'Clique para filtrar')}"/>${bars}${dl}
+      <text x="${cx}" y="${T+h+32}" text-anchor="middle" pointer-events="none" style="${fix?'font-weight:700;fill:var(--ink)':''}">${esc(l1)}</text>${l2?`<text x="${cx}" y="${T+h+46}" text-anchor="middle" pointer-events="none">${esc(l2)}</text>`:''}</g>`;
+    if (fix && gi<groups.length-1) s += `<line x1="${sx+slot}" x2="${sx+slot}" y1="${T-10}" y2="${H-8}" stroke="var(--axis)" stroke-dasharray="3 4"/>`;
+  });
+  if (evAll() && .1<=mx) s += `<line x1="${L}" x2="${W-Rm}" y1="${y(.1)}" y2="${y(.1)}" stroke="var(--meta)" stroke-dasharray="4 4" stroke-width="1.5" pointer-events="none"/><text x="${W-Rm-2}" y="${y(.1)-5}" text-anchor="end" style="fill:var(--meta)">Meta 10%</text>`;
+  s += `<line class="base" x1="${L}" x2="${W-Rm}" y1="${T+h}" y2="${T+h}"/>`;
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Evolução mensal da ruptura">${s}</svg>`;
+}
+function evMotChips(){
+  $('evMot').innerHTML = `<button class="chip" data-m="all" aria-pressed="${evAll()}">Todos</button>` +
+    MOT.map(m=>`<button class="chip" data-m="${m}" aria-pressed="${!evAll() && S.evMot.has(m)}"><i class="swatch" style="background:${COLOR[m]}"></i>${esc(D.dic.st[m])}</button>`).join('');
+}
+function renderEvo(){
+  evMotChips();
+  $('evMes').innerHTML = EVI.map(i=>`<button class="chip" data-i="${i}" aria-pressed="${S.evMes.has(i)}" title="Clique para mostrar/ocultar este mês">${esc(evLbl(i))}</button>`).join('');
+  const E = evoAgg(), ws = EVI.filter(i=>S.evMes.has(i) && E.tot.wk[i]), last = ws[ws.length-1], prev = last!=null ? semAnt(last) : undefined;
+  const motNm = evAll() ? 'todos os motivos (Ruptura Mix Ideal)' : MOT.filter(m=>S.evMot.has(m)).map(m=>D.dic.st[m]).join(' + ');
+  const st = (key, label, g) => evoStats(key, label, g, ws, last, prev);
+  const tot = st('tot', 'TOTAL', E.tot);
+  $('evComp1').textContent = $('evComp2').textContent = prev!=null
+    ? `Neste filtro: ${evLbl(last)} vs ${evLbl(prev)}.`
+    : 'Neste filtro não há mês anterior na base para comparar.';
+  $('evHint').innerHTML = `Motivo: <b>${esc(motNm)}</b> · ${ws.length===1?'1 mês':int(ws.length)+' meses'} (${ws.map(i=>esc(MES_LONGO[EVM[i]])).join(', ')}). Os filtros Mês e Semana não se aplicam a esta aba. ` +
+    (tot.hasD ? `Total do recorte: ${esc(MES_LONGO[EVM[prev]])} ${pct(tot.prev)} → ${esc(MES_LONGO[EVM[last]])} <b>${pct(tot.last)}</b> (${tot.delta>0?'+':tot.delta<0?'−':''}${pp(Math.abs(tot.delta))} vs mês anterior).` : `Total do recorte: <b>${pct(tot.pct)}</b>.`);
+  const leg = ws.map((i,k)=>`<span><i class="swatch" style="background:${wkCol(k,ws.length)}"></i>${esc(evLbl(i))}</span>`).join('');
+  $('evLeg1').innerHTML = leg; $('evLeg2').innerHTML = leg;
+  const sort = EV_SORT[$('evSort').value], top = +$('evTop').value, minL = +$('evMin').value;
+  const redes = [...E.rede.entries()].map(([i,g])=>st(i, D.dic.rede[i], g))
+    .filter(g=>g.p>0 && (S.f.rede || g.lojas>=minL)).sort(sort).slice(0, top);
+  const regs = [...E.reg.entries()].map(([i,g])=>st(i, D.dic.reg[i], g)).filter(g=>g.p>0).sort(sort);
+  $('evRedeTit').textContent = `Evolução mensal por rede — ${evAll() ? 'Ruptura Mix Ideal' : motNm}`;
+  $('evRegTit').textContent = `Evolução mensal por regional — ${evAll() ? 'Ruptura Mix Ideal' : motNm}`;
+  $('evRede').innerHTML = evoChart(redes.length>1 ? [tot, ...redes] : redes, ws, S.rede, 'tot');
+  const regSel = S.f.regmerch && S.f.regmerch.size===1 ? [...S.f.regmerch][0] : -1;
+  $('evReg').innerHTML = evoChart(regs.length>1 ? [tot, ...regs] : regs, ws, regSel, 'tot');
+}
+$('evMot').onclick = e=>{
+  const b = e.target.closest('.chip'); if (!b) return;
+  if (b.dataset.m==='all') S.evMot = new Set(MOT);
+  else {
+    const m = +b.dataset.m;
+    if (evAll()) S.evMot = new Set([m]);                 // com todos marcados, o clique isola o motivo
+    else { S.evMot.has(m) ? S.evMot.delete(m) : S.evMot.add(m); if (!S.evMot.size) S.evMot = new Set(MOT); }
+  }
+  render();
+};
+$('evMes').onclick = e=>{
+  const b = e.target.closest('.chip'); if (!b) return;
+  const i = +b.dataset.i;
+  if (S.evMes.has(i)) { if (S.evMes.size>1) S.evMes.delete(i); } else S.evMes.add(i);   // pelo menos um mês marcado
+  render();
+};
+for (const id of ['evSort','evTop','evMin']) $(id).onchange = ()=>render();
+$('evRede').addEventListener('click', e=>{
+  const g = e.target.closest('[data-k]'); if (!g) return;
+  const i = +g.dataset.k; selectRede(isSelR(i) && S.f.rede.size===1 ? -1 : i);
+});
+$('evReg').addEventListener('click', e=>{
+  const g = e.target.closest('[data-k]'); if (!g) return;
+  const i = +g.dataset.k, s = S.f.regmerch;
+  setFiltro('regmerch', s && s.size===1 && s.has(i) ? null : new Set([i]));
+});
+
+// tooltip
+const tip=$('tip');
+document.addEventListener('mousemove', e=>{
+  const el=e.target.closest('[data-tip]');
+  if(!el){ tip.style.opacity=0; return; }
+  tip.textContent=el.dataset.tip; tip.style.opacity=1;
+  const x=Math.min(e.clientX+14, innerWidth-tip.offsetWidth-8), y=e.clientY+16+tip.offsetHeight>innerHeight ? e.clientY-tip.offsetHeight-10 : e.clientY+16;
+  tip.style.left=x+'px'; tip.style.top=y+'px';
+});
+
+buildFilters();
+render();
+
+  } catch (e) {
+    const p = document.createElement('p');
+    p.style.cssText = 'padding:16px;font:15px system-ui;color:#b00020';
+    p.textContent = 'Não foi possível carregar os dados do simulador (' + e.message + '). Atualize a página; se continuar, use um navegador atualizado (Chrome ou Edge).';
+    document.body.prepend(p);
+    console.error('Falha ao inicializar o simulador:', e);
+  }
+})();
+</script>
+</body>
+</html>

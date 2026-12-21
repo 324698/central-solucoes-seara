@@ -1,0 +1,1 @@
+{ "name": "Virou Seara", "short_name": "Virou Seara", "lang": "pt-BR", "start_url": ".", "display": "standalone", "background_color": "#ffffff", "theme_color": "#E8590C", "icons": [{ "src": "icone.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }] }

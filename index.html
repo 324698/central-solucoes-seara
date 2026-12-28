@@ -66,12 +66,12 @@ h1 em{font-style:normal;color:var(--ouro)}
 .floating-label b{font-size:18px}
 
 /* SOLUÇÕES */
-main{padding:28px 0 40px}
+main{padding:20px 0 32px}
 .section-top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:16px}
 .section-top h2{font-size:clamp(22px,2.4vw,28px);letter-spacing:-.03em;margin:0}
 .section-top p{margin:4px 0 0;color:var(--tinta-2)}
 .date{font-size:13px;color:var(--tinta-2);text-transform:capitalize}
-.toolbar{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:20px}
+.toolbar{display:flex;justify-content:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:16px}
 .filters{display:flex;gap:8px;flex-wrap:wrap}
 .filter{border:1px solid #F3D2C0;background:var(--branco);color:var(--tinta-2);font:inherit;font-size:13.5px;font-weight:600;padding:9px 15px;border-radius:999px;cursor:pointer;transition:.2s}
 .filter:hover{border-color:var(--l-claro);color:var(--l)}
@@ -113,7 +113,7 @@ main{padding:28px 0 40px}
 .reveal{opacity:0;transform:translateY(16px);animation:entra .6s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:var(--delay)}
 @keyframes entra{to{opacity:1;transform:none}}
 
-.footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px 24px;font-size:13px;color:var(--tinta-2);border-top:1px solid #F3D2C0;padding:22px 28px 30px}
+.footer{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:10px 24px;font-size:13px;color:var(--tinta-2);border-top:1px solid #F3D2C0;padding:22px 28px 30px}
 .footer strong{color:var(--tinta)}
 
 @media (max-width:1100px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -145,16 +145,7 @@ main{padding:28px 0 40px}
 </section>
 
 <main class="wrap" id="solucoes">
-  <div class="section-top">
-    <div>
-      <h2>Escolha sua próxima ação.</h2>
-      <p id="count"></p>
-    </div>
-    <div class="date" id="date"></div>
-  </div>
-
   <div class="toolbar">
-    <div class="filters" role="group" aria-label="Filtrar por área" id="filters"></div>
     <label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Buscar uma solução…" aria-label="Buscar solução"></label>
   </div>
 
@@ -169,7 +160,6 @@ main{padding:28px 0 40px}
 </main>
 
 <footer class="wrap footer">
-  <div><strong>Desenvolvido por José Brasilino</strong><br>Analytics, automação e inteligência para Trade Marketing.</div>
   <div>Soluções internas · Seara</div>
 </footer>
 
@@ -192,11 +182,11 @@ const SOLUCOES = [
    desc:'Resultados da campanha, indicadores e rankings de promotores, supervisores e coordenadores.',
    tags:['Rankings','Indicadores','Campanhas'],
    link:'https://324698.github.io/incentivos-merchan-seara/'},
-  {titulo:'Revisão de Alocação · Lojas Alvo', area:'Planejamento', icone:'realoca',
+  {titulo:'Lojas Alvos', area:'Planejamento', icone:'realoca',
    desc:'Revise lojas alvo, priorize oportunidades e construa o plano de alocação da equipe.',
    tags:['Lojas alvo','JBP','Plano de ação'],
    link:'https://revisao-alocacao-lojas-alvo.josebsf4.chatgpt.site/'},
-  {titulo:'Execução & Rotas Seara', area:'Planejamento', icone:'rota', gold:true,
+  {titulo:'Rotas Arrastão', area:'Planejamento', icone:'rota', gold:true,
    desc:'Painel de execução e roteirização dos promotores: rotas, cobertura de lojas e acompanhamento em campo.',
    tags:['Roteirização','Mapa','Execução'],
    link:'https://324698.github.io/execucao-seara-rotas/?v=3#painel'},
@@ -228,20 +218,9 @@ SOLUCOES.forEach((s,i)=>{
 
 const total = SOLUCOES.length;
 
-const areas = ['Todas as soluções', ...new Set(SOLUCOES.map(s=>s.area))];
-const filtros = document.getElementById('filters');
 let filtroAtual = 'all';
-areas.forEach((ar,i)=>{
-  const b = document.createElement('button');
-  b.className = 'filter' + (i===0?' active':''); b.textContent = ar;
-  b.dataset.filter = i===0 ? 'all' : ar; b.setAttribute('aria-pressed', i===0);
-  b.onclick = ()=>{ filtroAtual = b.dataset.filter;
-    filtros.querySelectorAll('.filter').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',x===b)});
-    aplicar(); };
-  filtros.appendChild(b);
-});
 
-const busca = document.getElementById('search'), contador = document.getElementById('count');
+const busca = document.getElementById('search');
 function aplicar(){
   const q = busca.value.trim().toLowerCase(); let n = 0;
   grid.querySelectorAll('.card').forEach(c=>{
@@ -250,13 +229,11 @@ function aplicar(){
   });
   document.getElementById('empty').style.display = n ? 'none' : 'block';
   note.classList.toggle('hidden', !!q || filtroAtual!=='all');
-  contador.textContent = n===total ? `${total} soluções para transformar dados em resultado.` : `${n} de ${total} soluções exibidas.`;
 }
 busca.addEventListener('input', aplicar); aplicar();
 
 const h = new Date().getHours();
 document.getElementById('greeting').textContent = h<12 ? 'Bom dia · bem-vindo à sua central' : h<18 ? 'Boa tarde · bem-vindo à sua central' : 'Boa noite · bem-vindo à sua central';
-document.getElementById('date').textContent = new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});
 </script>
 </body>
 </html>

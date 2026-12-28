@@ -145,10 +145,6 @@ main{padding:20px 0 32px}
 </section>
 
 <main class="wrap" id="solucoes">
-  <div class="toolbar">
-    <label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Buscar uma solução…" aria-label="Buscar solução"></label>
-  </div>
-
   <section class="grid" id="grid" aria-label="Soluções disponíveis">
     <aside class="note-card" id="note-card">
       <span class="big" aria-hidden="true">↗</span>
@@ -217,20 +213,6 @@ SOLUCOES.forEach((s,i)=>{
 });
 
 const total = SOLUCOES.length;
-
-let filtroAtual = 'all';
-
-const busca = document.getElementById('search');
-function aplicar(){
-  const q = busca.value.trim().toLowerCase(); let n = 0;
-  grid.querySelectorAll('.card').forEach(c=>{
-    const ok = (filtroAtual==='all' || c.dataset.area===filtroAtual) && (!q || c.dataset.search.includes(q));
-    c.classList.toggle('hidden', !ok); if(ok) n++;
-  });
-  document.getElementById('empty').style.display = n ? 'none' : 'block';
-  note.classList.toggle('hidden', !!q || filtroAtual!=='all');
-}
-busca.addEventListener('input', aplicar); aplicar();
 
 const h = new Date().getHours();
 document.getElementById('greeting').textContent = h<12 ? 'Bom dia · bem-vindo à sua central' : h<18 ? 'Boa tarde · bem-vindo à sua central' : 'Boa noite · bem-vindo à sua central';
